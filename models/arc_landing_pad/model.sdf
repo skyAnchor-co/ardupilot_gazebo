@@ -1,0 +1,190 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+    <model name="landing_pad">
+        <static>false</static>
+        <pose>2 0 0.1 0 0 0</pose>
+        <gravity>false</gravity>
+        <link name="pad_link">
+            <pose>0 0 0 0 0 0</pose>
+            <gravity>false</gravity>
+            <kinematic>true</kinematic>
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>100000.0</ixx>
+                    <iyy>100000.0</iyy>
+                    <izz>100000.0</izz>
+                </inertia>
+            </inertial>
+
+            <visual name = "pad_visual">
+                <pose>0 0 0.01 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>2.0 2.0 0.02</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0.2 0.2 0.2 1</ambient>
+                    <diffuse>0.25 0.25 0.25 1</diffuse>
+                    <specular>0.1 0.1 0.1 1</specular>
+                </material>
+            </visual>
+
+            <collision name="pad_collision">
+                <pose>0 0 0.01 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>2.0 2.0 0.02</size>
+                    </box>
+                </geometry>
+                <!-- <surface>
+                    <friction>
+                        <ode>
+                            <mu>0.0</mu>
+                            <mu2>0.0</mu2>
+                        </ode>
+                    </friction>
+                    <contact>
+                        <collide_without_contact>true</collide_without_contact>
+                    </contact>
+                </surface> -->
+            </collision>
+        </link>
+
+        <link name="secondary_0_link">
+            <pose>-0.8 -0.461 0.045 0 0 0</pose>
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>0.0001</ixx>
+                    <iyy>0.0001</iyy>
+                    <izz>0.0001</izz>
+                </inertia>
+            </inertial>
+
+            <visual name="seconadary_0_visual">
+                <pose>0 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.12 0.12 0.045</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0.9 0.4 0.0 1</ambient>
+                    <diffuse>0.95 0.5 0.05 1</diffuse>
+                    <specular>0.2 0.2 0.2 1</specular>
+                </material>
+            </visual>
+
+            <collision name="secondary_0_collision">
+                <pose>0 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.12 0.12 0.045</size>
+                    </box>
+                </geometry>
+            </collision>
+        </link>
+
+        <link name="secondary_1_link">
+            <pose>0.0 0.924 0.045 0 0 0</pose>
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>0.0001</ixx>
+                    <iyy>0.0001</iyy>
+                    <izz>0.0001</izz>
+                </inertia>
+            </inertial>
+
+            <visual name="seconadary_1_visual">
+                <pose>0 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.12 0.12 0.045</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0.9 0.4 0.0 1</ambient>
+                    <diffuse>0.95 0.5 0.05 1</diffuse>
+                    <specular>0.2 0.2 0.2 1</specular>
+                </material>
+            </visual>
+
+            <collision name="secondary_1_collision">
+                <pose>0 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.12 0.12 0.045</size>
+                    </box>
+                </geometry>
+            </collision>
+        </link>
+
+        <link name="secondary_2_link">
+            <pose>0.8 -0.461 0.045 0 0 0</pose>
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>0.0001</ixx>
+                    <iyy>0.0001</iyy>
+                    <izz>0.0001</izz>
+                </inertia>
+            </inertial>
+
+            <visual name="seconadary_2_visual">
+                <pose>0 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.12 0.12 0.045</size>
+                    </box>
+                </geometry>
+                <material>
+                    <ambient>0.9 0.4 0.0 1</ambient>
+                    <diffuse>0.95 0.5 0.05 1</diffuse>
+                    <specular>0.2 0.2 0.2 1</specular>
+                </material>
+            </visual>
+
+            <collision name="secondary_2_collision">
+                <pose>0 0 0 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>0.12 0.12 0.045</size>
+                    </box>
+                </geometry>
+            </collision>
+        </link>
+
+        <joint name="secondary_0_joint" type="fixed">
+            <parent>pad_link</parent>
+            <child>secondary_0_link</child>
+        </joint>
+
+        <joint name="secondary_1_joint" type="fixed">
+            <parent>pad_link</parent>
+            <child>secondary_1_link</child>
+        </joint>
+
+        <joint name="secondary_2_joint" type="fixed">
+            <parent>pad_link</parent>
+            <child>secondary_2_link</child>
+        </joint>
+
+        <joint name="pad_prismatic_x" type="prismatic">
+            <parent>world</parent>
+            <child>pad_link</child>
+            <axis>
+                <xyz>1 0 0</xyz>
+                <limit>
+                    <lower>-100000</lower>
+                    <upper>100000</upper>
+                </limit>
+            </axis>
+        </joint>
+    </model>
+</sdf>
+
+
+
