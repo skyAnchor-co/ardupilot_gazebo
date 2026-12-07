@@ -97,6 +97,19 @@ add_library(ArduPilotPlugin
     src/SocketUDP.cc
     src/Util.cc
 )
+
+add_library(SaPlugin SHARED
+    SaPlugin/src/SaPlugin.cpp
+    SaPlugin/src/SaRadar.cpp
+    SaPlugin/src/SaSky.cpp
+    SaPlugin/src/SaAnchor.cpp
+)
+target_link_libraries(SaPlugin PRIVATE
+    gz-sim${GZ_SIM_VER}::gz-sim${GZ_SIM_VER}
+)
+target_include_directories(SaPlugin PRIVATE SaPlugin/include)
+
+
 target_include_directories(ArduPilotPlugin PRIVATE
   include
 )

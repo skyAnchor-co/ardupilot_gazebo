@@ -77,6 +77,28 @@
                 </material>
             </visual>
 
+            <visual name="secondary_0_top">
+                <pose>0 0 0.023 0 0 0</pose>
+                <cast_shadows>false</cast_shadows>
+                <geometry>
+                    <plane>
+                        <normal>0 0 1</normal>
+                        <size>0.120 0.112</size>
+                    </plane>
+                </geometry>
+                <material>
+                    <ambient>1 1 1 1</ambient>
+                    <diffuse>1 1 1 1</diffuse>
+                    <pbr>
+                        <metal>
+                            <albedo_map>materials/textures/ARC.png</albedo_map>
+                            <metalness>0</metalness>
+                            <roughness>1</roughness>
+                        </metal>
+                    </pbr>
+                </material>
+            </visual>
+
             <collision name="secondary_0_collision">
                 <pose>0 0 0 0 0 0</pose>
                 <geometry>
@@ -112,6 +134,28 @@
                 </material>
             </visual>
 
+            <visual name="secondary_1_top">
+                <pose>0 0 0.023 0 0 0</pose>
+                <cast_shadows>false</cast_shadows>
+                <geometry>
+                    <plane>
+                        <normal>0 0 1</normal>
+                        <size>0.120 0.112</size>
+                    </plane>
+                </geometry>
+                <material>
+                    <ambient>1 1 1 1</ambient>
+                    <diffuse>1 1 1 1</diffuse>
+                    <pbr>
+                        <metal>
+                            <albedo_map>materials/textures/ARC.png</albedo_map>
+                            <metalness>0</metalness>
+                            <roughness>1</roughness>
+                        </metal>
+                    </pbr>
+                </material>
+            </visual>
+
             <collision name="secondary_1_collision">
                 <pose>0 0 0 0 0 0</pose>
                 <geometry>
@@ -144,6 +188,28 @@
                     <ambient>0.9 0.4 0.0 1</ambient>
                     <diffuse>0.95 0.5 0.05 1</diffuse>
                     <specular>0.2 0.2 0.2 1</specular>
+                </material>
+            </visual>
+
+            <visual name="secondary_2_top">
+                <pose>0 0 0.023 0 0 0</pose>
+                <cast_shadows>false</cast_shadows>
+                <geometry>
+                    <plane>
+                        <normal>0 0 1</normal>
+                        <size>0.120 0.112</size>
+                    </plane>
+                </geometry>
+                <material>
+                    <ambient>1 1 1 1</ambient>
+                    <diffuse>1 1 1 1</diffuse>
+                    <pbr>
+                        <metal>
+                            <albedo_map>materials/textures/ARC.png</albedo_map>
+                            <metalness>0</metalness>
+                            <roughness>1</roughness>
+                        </metal>
+                    </pbr>
                 </material>
             </visual>
 

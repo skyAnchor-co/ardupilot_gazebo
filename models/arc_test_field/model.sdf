@@ -1,0 +1,689 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="arc_test_field">
+    <static>true</static>
+    <link name="site">
+      <!-- The world ground plane supplies contact at z=0 throughout the field. -->
+      <visual name="grass">
+        <pose>0 0 -0.012 0 0 0</pose>
+        <geometry><mesh><uri>model://runway/meshes/airfield.dae</uri><scale>0.15 0.15 1</scale></mesh></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>model://runway/materials/textures/Grass004_2K_Color.jpg</albedo_map><metalness>0</metalness><roughness>1</roughness></metal></pbr></material>
+      </visual>
+      <visual name="access_lane">
+        <pose>-12 0 0 0 0 0</pose>
+        <geometry><plane><normal>0 0 1</normal><size>24 3</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>materials/textures/asphalt.jpg</albedo_map><metalness>0</metalness><roughness>1</roughness></metal></pbr></material>
+      </visual>
+      <visual name="shed_approach">
+        <pose>-7 4 0 0 0 1.5708</pose>
+        <geometry><plane><normal>0 0 1</normal><size>5 3</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>materials/textures/asphalt.jpg</albedo_map><metalness>0</metalness><roughness>1</roughness></metal></pbr></material>
+      </visual>
+      <visual name="launch_bay">
+        <pose>3.5 0 0 0 0 0</pose>
+        <geometry><plane><normal>0 0 1</normal><size>7 4</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><pbr><metal><albedo_map>materials/textures/concrete.jpg</albedo_map><metalness>0</metalness><roughness>1</roughness></metal></pbr></material>
+      </visual>
+      <visual name="launch_mark_0">
+        <pose>4.47 0 0.001 0 0 0</pose>
+        <geometry><box><size>0.1 1.25 0.002</size></box></geometry>
+        <material><ambient>0.93 0.77 0.33 1</ambient><diffuse>0.93 0.77 0.33 1</diffuse></material>
+      </visual>
+      <visual name="launch_mark_1">
+        <pose>5.53 0 0.001 0 0 0</pose>
+        <geometry><box><size>0.1 1.25 0.002</size></box></geometry>
+        <material><ambient>0.93 0.77 0.33 1</ambient><diffuse>0.93 0.77 0.33 1</diffuse></material>
+      </visual>
+      <visual name="launch_mark_crossbar">
+        <pose>5 0 0.001 0 0 0</pose>
+        <geometry><box><size>0.96 0.1 0.002</size></box></geometry>
+        <material><ambient>0.93 0.77 0.33 1</ambient><diffuse>0.93 0.77 0.33 1</diffuse></material>
+      </visual>
+      <!-- Closed equipment shed with a shallow pitched roof and roller shutter. -->
+      <visual name="shed_walls">
+        <pose>-7 9 1.6 0 0 0</pose>
+        <geometry><box><size>10 5 3.2</size></box></geometry>
+        <material><ambient>0.45 0.51 0.49 1</ambient><diffuse>0.45 0.51 0.49 1</diffuse></material>
+      </visual>
+      <collision name="shed_walls_collision">
+        <pose>-7 9 1.6 0 0 0</pose>
+        <geometry><box><size>10 5 3.2</size></box></geometry>
+      </collision>
+      <visual name="gable">
+        <pose degrees="true">-12 9 3.19 90 0 90</pose>
+        <geometry>
+          <polyline>
+            <point>-2.50 0</point><point>2.50 0</point><point>0 0.53</point>
+            <height>10</height>
+          </polyline>
+        </geometry>
+        <material><ambient>0.45 0.51 0.49 1</ambient><diffuse>0.45 0.51 0.49 1</diffuse></material>
+      </visual>
+      <visual name="roof_front">
+        <pose>-7 7.65 3.46 0.19 0 0</pose>
+        <geometry><box><size>10.55 2.77 0.14</size></box></geometry>
+        <material><ambient>0.17 0.22 0.24 1</ambient><diffuse>0.17 0.22 0.24 1</diffuse></material>
+      </visual>
+      <collision name="roof_front_collision">
+        <pose>-7 7.65 3.46 0.19 0 0</pose>
+        <geometry><box><size>10.55 2.77 0.14</size></box></geometry>
+      </collision>
+      <visual name="roof_back">
+        <pose>-7 10.35 3.46 -0.19 0 0</pose>
+        <geometry><box><size>10.55 2.77 0.14</size></box></geometry>
+        <material><ambient>0.17 0.22 0.24 1</ambient><diffuse>0.17 0.22 0.24 1</diffuse></material>
+      </visual>
+      <collision name="roof_back_collision">
+        <pose>-7 10.35 3.46 -0.19 0 0</pose>
+        <geometry><box><size>10.55 2.77 0.14</size></box></geometry>
+      </collision>
+      <visual name="facade_rib_0">
+        <pose>-11.85 6.48 1.54 0 0 0</pose>
+        <geometry><box><size>0.065 0.08 3.08</size></box></geometry>
+        <material><ambient>0.35 0.41 0.4 1</ambient><diffuse>0.35 0.41 0.4 1</diffuse></material>
+      </visual>
+      <visual name="facade_rib_1">
+        <pose>-10 6.48 1.54 0 0 0</pose>
+        <geometry><box><size>0.065 0.08 3.08</size></box></geometry>
+        <material><ambient>0.35 0.41 0.4 1</ambient><diffuse>0.35 0.41 0.4 1</diffuse></material>
+      </visual>
+      <visual name="facade_rib_2">
+        <pose>-8 6.48 1.54 0 0 0</pose>
+        <geometry><box><size>0.065 0.08 3.08</size></box></geometry>
+        <material><ambient>0.35 0.41 0.4 1</ambient><diffuse>0.35 0.41 0.4 1</diffuse></material>
+      </visual>
+      <visual name="facade_rib_3">
+        <pose>-6 6.48 1.54 0 0 0</pose>
+        <geometry><box><size>0.065 0.08 3.08</size></box></geometry>
+        <material><ambient>0.35 0.41 0.4 1</ambient><diffuse>0.35 0.41 0.4 1</diffuse></material>
+      </visual>
+      <visual name="facade_rib_4">
+        <pose>-4 6.48 1.54 0 0 0</pose>
+        <geometry><box><size>0.065 0.08 3.08</size></box></geometry>
+        <material><ambient>0.35 0.41 0.4 1</ambient><diffuse>0.35 0.41 0.4 1</diffuse></material>
+      </visual>
+      <visual name="facade_rib_5">
+        <pose>-2.15 6.48 1.54 0 0 0</pose>
+        <geometry><box><size>0.065 0.08 3.08</size></box></geometry>
+        <material><ambient>0.35 0.41 0.4 1</ambient><diffuse>0.35 0.41 0.4 1</diffuse></material>
+      </visual>
+      <visual name="door_frame">
+        <pose>-7 6.44 1.35 0 0 0</pose>
+        <geometry><box><size>4.1 0.1 2.7</size></box></geometry>
+        <material><ambient>0.15 0.17 0.17 1</ambient><diffuse>0.15 0.17 0.17 1</diffuse></material>
+      </visual>
+      <visual name="roller_door">
+        <pose>-7 6.377 1.29 0 0 0</pose>
+        <geometry><box><size>3.88 0.04 2.58</size></box></geometry>
+        <material><ambient>0.58 0.62 0.6 1</ambient><diffuse>0.58 0.62 0.6 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_1">
+        <pose>-7 6.35 0.29 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_2">
+        <pose>-7 6.35 0.58 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_3">
+        <pose>-7 6.35 0.87 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_4">
+        <pose>-7 6.35 1.16 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_5">
+        <pose>-7 6.35 1.45 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_6">
+        <pose>-7 6.35 1.74 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_7">
+        <pose>-7 6.35 2.03 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="shutter_seam_8">
+        <pose>-7 6.35 2.32 0 0 0</pose>
+        <geometry><box><size>3.88 0.018 0.018</size></box></geometry>
+        <material><ambient>0.33 0.38 0.37 1</ambient><diffuse>0.33 0.38 0.37 1</diffuse></material>
+      </visual>
+      <visual name="window_frame_0">
+        <pose>-10.6 6.43 1.89 0 0 0</pose>
+        <geometry><box><size>1.6 0.12 0.87</size></box></geometry>
+        <material><ambient>0.17 0.21 0.22 1</ambient><diffuse>0.17 0.21 0.22 1</diffuse></material>
+      </visual>
+      <visual name="window_glass_0">
+        <pose>-10.6 6.36 1.89 0 0 0</pose>
+        <geometry><box><size>1.47 0.04 0.74</size></box></geometry>
+        <material><ambient>0.27 0.4 0.46 1</ambient><diffuse>0.27 0.4 0.46 1</diffuse></material>
+      </visual>
+      <visual name="window_mullion_0">
+        <pose>-10.6 6.33 1.89 0 0 0</pose>
+        <geometry><box><size>0.045 0.02 0.74</size></box></geometry>
+        <material><ambient>0.2 0.25 0.26 1</ambient><diffuse>0.2 0.25 0.26 1</diffuse></material>
+      </visual>
+      <visual name="window_frame_1">
+        <pose>-3.45 6.43 1.89 0 0 0</pose>
+        <geometry><box><size>1.6 0.12 0.87</size></box></geometry>
+        <material><ambient>0.17 0.21 0.22 1</ambient><diffuse>0.17 0.21 0.22 1</diffuse></material>
+      </visual>
+      <visual name="window_glass_1">
+        <pose>-3.45 6.36 1.89 0 0 0</pose>
+        <geometry><box><size>1.47 0.04 0.74</size></box></geometry>
+        <material><ambient>0.27 0.4 0.46 1</ambient><diffuse>0.27 0.4 0.46 1</diffuse></material>
+      </visual>
+      <visual name="window_mullion_1">
+        <pose>-3.45 6.33 1.89 0 0 0</pose>
+        <geometry><box><size>0.045 0.02 0.74</size></box></geometry>
+        <material><ambient>0.2 0.25 0.26 1</ambient><diffuse>0.2 0.25 0.26 1</diffuse></material>
+      </visual>
+      <!-- North side of the perimeter fence. -->
+      <visual name="fence_post_0">
+        <pose>-19 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_0_collision">
+        <pose>-19 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_1">
+        <pose>-16 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_1_collision">
+        <pose>-16 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_2">
+        <pose>-13 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_2_collision">
+        <pose>-13 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_3">
+        <pose>-10 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_3_collision">
+        <pose>-10 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_4">
+        <pose>-7 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_4_collision">
+        <pose>-7 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_5">
+        <pose>-4 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_5_collision">
+        <pose>-4 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_6">
+        <pose>-1 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_6_collision">
+        <pose>-1 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_7">
+        <pose>2 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_7_collision">
+        <pose>2 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_8">
+        <pose>5 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_8_collision">
+        <pose>5 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_9">
+        <pose>8 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_9_collision">
+        <pose>8 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_post_10">
+        <pose>11 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_post_10_collision">
+        <pose>11 13 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_rail_0">
+        <pose>-4 12.92 0.48 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_rail_0_collision">
+        <pose>-4 12.92 0.48 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_rail_1">
+        <pose>-4 12.92 1.05 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_rail_1_collision">
+        <pose>-4 12.92 1.05 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+      </collision>
+      <!-- Corner posts are shared with the adjoining runs. -->
+      <visual name="fence_west_post_0">
+        <pose>-19 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_0_collision">
+        <pose>-19 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_west_post_1">
+        <pose>-19 -5 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_1_collision">
+        <pose>-19 -5 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_west_post_2">
+        <pose>-19 -2 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_2_collision">
+        <pose>-19 -2 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_west_post_3">
+        <pose>-19 2 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_3_collision">
+        <pose>-19 2 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_west_post_4">
+        <pose>-19 4.75 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_4_collision">
+        <pose>-19 4.75 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_west_post_5">
+        <pose>-19 7.5 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_5_collision">
+        <pose>-19 7.5 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_west_post_6">
+        <pose>-19 10.25 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_post_6_collision">
+        <pose>-19 10.25 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_0">
+        <pose>11 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_0_collision">
+        <pose>11 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_1">
+        <pose>11 -5 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_1_collision">
+        <pose>11 -5 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_2">
+        <pose>11 -2 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_2_collision">
+        <pose>11 -2 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_3">
+        <pose>11 1 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_3_collision">
+        <pose>11 1 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_4">
+        <pose>11 4 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_4_collision">
+        <pose>11 4 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_5">
+        <pose>11 7 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_5_collision">
+        <pose>11 7 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_post_6">
+        <pose>11 10 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_post_6_collision">
+        <pose>11 10 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_0">
+        <pose>-16 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_0_collision">
+        <pose>-16 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_1">
+        <pose>-13 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_1_collision">
+        <pose>-13 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_2">
+        <pose>-10 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_2_collision">
+        <pose>-10 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_3">
+        <pose>-7 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_3_collision">
+        <pose>-7 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_4">
+        <pose>-4 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_4_collision">
+        <pose>-4 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_5">
+        <pose>-1 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_5_collision">
+        <pose>-1 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_6">
+        <pose>2 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_6_collision">
+        <pose>2 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_7">
+        <pose>5 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_7_collision">
+        <pose>5 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_south_post_8">
+        <pose>8 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+        <material><ambient>0.35 0.28 0.19 1</ambient><diffuse>0.35 0.28 0.19 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_post_8_collision">
+        <pose>8 -8 0.67 0 0 0</pose>
+        <geometry><box><size>0.12 0.12 1.34</size></box></geometry>
+      </collision>
+      <visual name="fence_east_rail_0">
+        <pose>10.92 2.5 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 21 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_rail_0_collision">
+        <pose>10.92 2.5 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 21 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_south_rail_0">
+        <pose>-4 -7.92 0.48 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_rail_0_collision">
+        <pose>-4 -7.92 0.48 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_west_north_rail_0">
+        <pose>-18.92 7.5 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 11 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_north_rail_0_collision">
+        <pose>-18.92 7.5 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 11 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_west_south_rail_0">
+        <pose>-18.92 -5 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 6 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_south_rail_0_collision">
+        <pose>-18.92 -5 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 6 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_east_rail_1">
+        <pose>10.92 2.5 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 21 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_east_rail_1_collision">
+        <pose>10.92 2.5 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 21 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_south_rail_1">
+        <pose>-4 -7.92 1.05 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_south_rail_1_collision">
+        <pose>-4 -7.92 1.05 0 0 0</pose>
+        <geometry><box><size>30 0.08 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_west_north_rail_1">
+        <pose>-18.92 7.5 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 11 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_north_rail_1_collision">
+        <pose>-18.92 7.5 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 11 0.13</size></box></geometry>
+      </collision>
+      <visual name="fence_west_south_rail_1">
+        <pose>-18.92 -5 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 6 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="fence_west_south_rail_1_collision">
+        <pose>-18.92 -5 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 6 0.13</size></box></geometry>
+      </collision>
+      <!-- Closed timber gate across the access lane, between posts at y = +/-2 m. -->
+      <visual name="gate_rail_0">
+        <pose>-19 0 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 3.88 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="gate_rail_0_collision">
+        <pose>-19 0 0.48 0 0 0</pose>
+        <geometry><box><size>0.08 3.88 0.13</size></box></geometry>
+      </collision>
+      <visual name="gate_rail_1">
+        <pose>-19 0 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 3.88 0.13</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="gate_rail_1_collision">
+        <pose>-19 0 1.05 0 0 0</pose>
+        <geometry><box><size>0.08 3.88 0.13</size></box></geometry>
+      </collision>
+      <visual name="gate_brace">
+        <pose>-18.93 0 0.765 0.15 0 0</pose>
+        <geometry><box><size>0.06 3.82 0.09</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="gate_brace_collision">
+        <pose>-18.93 0 0.765 0.15 0 0</pose>
+        <geometry><box><size>0.06 3.82 0.09</size></box></geometry>
+      </collision>
+      <visual name="gate_stile_0">
+        <pose>-18.93 -1.88 0.765 0 0 0</pose>
+        <geometry><box><size>0.06 0.10 0.76</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="gate_stile_0_collision">
+        <pose>-18.93 -1.88 0.765 0 0 0</pose>
+        <geometry><box><size>0.06 0.10 0.76</size></box></geometry>
+      </collision>
+      <visual name="gate_stile_1">
+        <pose>-18.93 1.88 0.765 0 0 0</pose>
+        <geometry><box><size>0.06 0.10 0.76</size></box></geometry>
+        <material><ambient>0.52 0.42 0.29 1</ambient><diffuse>0.52 0.42 0.29 1</diffuse></material>
+      </visual>
+      <collision name="gate_stile_1_collision">
+        <pose>-18.93 1.88 0.765 0 0 0</pose>
+        <geometry><box><size>0.06 0.10 0.76</size></box></geometry>
+      </collision>
+      <!-- Painted cones at the perimeter of the turnout. -->
+      <visual name="cone_0_foot">
+        <pose>0.35 -1.78 0.013 0 0 0</pose>
+        <geometry><box><size>0.29 0.29 0.026</size></box></geometry>
+        <material><ambient>0.15 0.14 0.12 1</ambient><diffuse>0.15 0.14 0.12 1</diffuse></material>
+      </visual>
+      <visual name="cone_0">
+        <pose>0.35 -1.78 0 0 0 0</pose>
+        <geometry><mesh><uri>meshes/cone.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="cone_0_collision">
+        <pose>0.35 -1.78 0.212 0 0 0</pose>
+        <geometry><cylinder><radius>0.107</radius><length>0.425</length></cylinder></geometry>
+      </collision>
+      <visual name="cone_1_foot">
+        <pose>0.35 1.78 0.013 0 0 0</pose>
+        <geometry><box><size>0.29 0.29 0.026</size></box></geometry>
+        <material><ambient>0.15 0.14 0.12 1</ambient><diffuse>0.15 0.14 0.12 1</diffuse></material>
+      </visual>
+      <visual name="cone_1">
+        <pose>0.35 1.78 0 0 0 0</pose>
+        <geometry><mesh><uri>meshes/cone.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="cone_1_collision">
+        <pose>0.35 1.78 0.212 0 0 0</pose>
+        <geometry><cylinder><radius>0.107</radius><length>0.425</length></cylinder></geometry>
+      </collision>
+      <visual name="cone_2_foot">
+        <pose>6.65 -1.78 0.013 0 0 0</pose>
+        <geometry><box><size>0.29 0.29 0.026</size></box></geometry>
+        <material><ambient>0.15 0.14 0.12 1</ambient><diffuse>0.15 0.14 0.12 1</diffuse></material>
+      </visual>
+      <visual name="cone_2">
+        <pose>6.65 -1.78 0 0 0 0</pose>
+        <geometry><mesh><uri>meshes/cone.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="cone_2_collision">
+        <pose>6.65 -1.78 0.212 0 0 0</pose>
+        <geometry><cylinder><radius>0.107</radius><length>0.425</length></cylinder></geometry>
+      </collision>
+      <visual name="cone_3_foot">
+        <pose>6.65 1.78 0.013 0 0 0</pose>
+        <geometry><box><size>0.29 0.29 0.026</size></box></geometry>
+        <material><ambient>0.15 0.14 0.12 1</ambient><diffuse>0.15 0.14 0.12 1</diffuse></material>
+      </visual>
+      <visual name="cone_3">
+        <pose>6.65 1.78 0 0 0 0</pose>
+        <geometry><mesh><uri>meshes/cone.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="cone_3_collision">
+        <pose>6.65 1.78 0.212 0 0 0</pose>
+        <geometry><cylinder><radius>0.107</radius><length>0.425</length></cylinder></geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

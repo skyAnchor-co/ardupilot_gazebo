@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sdf version="1.9">
+<sdf version="1.9" xmlns:gz="http://gazebosim.org/schema">
   <world name="arc_landing_pad">
+    <plugin filename="SaPlugin" name="sa::SaPlugin"/>
     <physics name="1ms" type="ignore">
       <max_step_size>0.001</max_step_size>
       <real_time_factor>1.0</real_time_factor>
@@ -31,7 +32,8 @@
     <scene>
       <grid>false</grid>
       <ambient>0.4 0.4 0.4 1</ambient>
-      <background>0.7 0.7 0.7 1</background>
+      <background>0.68 0.80 0.89 1</background>
+      <sky/>
       <shadows>true</shadows>
     </scene>
     <model name="ground_plane">
@@ -52,19 +54,6 @@
             <contact/>
           </surface>
         </collision>
-        <visual name="visual">
-          <geometry>
-            <plane>
-              <normal>0 0 1</normal>
-              <size>500 500</size>
-            </plane>
-          </geometry>
-          <material>
-            <ambient>0.8 0.8 0.8 1</ambient>
-            <diffuse>0.8 0.8 0.8 1</diffuse>
-            <specular>0.8 0.8 0.8 1</specular>
-          </material>
-        </visual>
         <pose>0 0 0 0 -0 0</pose>
         <inertial>
           <pose>0 0 0 0 -0 0</pose>
@@ -83,6 +72,9 @@
       <pose>0 0 0 0 -0 0</pose>
       <self_collide>false</self_collide>
     </model>
+    <include>
+      <uri>model://arc_test_field</uri>
+    </include>
     <include>
       <uri>model://arc_landing_pad</uri>
     </include>
@@ -116,14 +108,20 @@
       <longitude_deg> 8.546163739800146</longitude_deg>
       <elevation>0</elevation>
     </spherical_coordinates>
+    <gz:policies>
+      <include_gui_default_plugins>true</include_gui_default_plugins>
+    </gz:policies>
     <gui>
-      <camera name="landing_pad_camera">
-        <pose>0 -30 5 0 0 0</pose>
-        <track_visual>arc_landing_pad::landing_pad::pad_link</track_visual>
-        <track_min_distance>5.0</track_min_distance>
-        <track_max_distance>5.0</track_max_distance>
-        <track_use_model_frame>true</track_use_model_frame>
-      </camera>
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <camera_pose>12 -15 8 0 0.37 2.21</camera_pose>
+      </plugin>
     </gui>
   </world>
 </sdf>
