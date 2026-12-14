@@ -6,11 +6,12 @@
 #include <gz/sim/Util.hh>
 #include <iostream>
 #include <optional>
+#include <string>
 #include <vector>
 
+#include "SaAnchor.hpp"
 #include "SaRadar.hpp"
 #include "SaSky.hpp"
-#include "SaAnchor.hpp"
 
 namespace sa
 {
@@ -23,11 +24,13 @@ public:
 
 private:
     bool initDevices(const gz::sim::EntityComponentManager& ecm);
-    void updateDevicesState(const gz::sim::EntityComponentManager& ecm);
+    void updateAnchorPoses(const gz::sim::EntityComponentManager& ecm);
+    void updateSkyPoses(const gz::sim::EntityComponentManager& ecm);
+
+    std::string secPos2Config(void);
 
 
-
-    template<typename T>
+    template <typename T>
     struct SimulatedRadar_s
     {
         gz::sim::Entity linkEntity;

@@ -3,15 +3,25 @@
 namespace sa
 {
 
-void SaRadar::setWorldPose(gz::math::Pose3d pose) 
+SaRadar::SaRadar(std::unique_ptr<SaLinkModel> linkModel)
+{
+    m_linkModel = std::move(linkModel);
+}
+
+void SaRadar::setWorldPose(gz::math::Pose3d pose)
 {
     m_worldPose = pose;
 }
 
-gz::math::Pose3d SaRadar::getWorldPose()
+const gz::math::Pose3d SaRadar::getWorldPose() const
 {
     return m_worldPose;
 }
 
+SaLinkMeasurement SaRadar::measureLink(const SaRadar& remote, const std::uint8_t id)
+{
+    SaLinkMeasurement measurement = m_linkModel->measure(m_worldPose, remote.getWorldPose(), id);
+    return measurement;
+}
 
 } // namespace sa
