@@ -117,9 +117,9 @@ std::string SaPlugin::secPos2Config(void)
 
     const gz::math::Vector3d centroid = (p1 + p2 + p3) / 3.0; // middle of triangle
 
-    config = "0," + std::to_string(p1.X() - centroid.X()) + "," + std::to_string(p1.Y() - centroid.Y()) + "," + std::to_string(p1.Z() - centroid.Z());
-    config = config + "*1," + std::to_string(p2.X() - centroid.X()) + "," + std::to_string(p2.Y() - centroid.Y()) + "," + std::to_string(p2.Z() - centroid.Z());
-    config = config + "*2," + std::to_string(p3.X() - centroid.X()) + "," + std::to_string(p3.Y() - centroid.Y()) + "," + std::to_string(p3.Z() - centroid.Z());
+    config = "0," + std::to_string(-(p1.X() - centroid.X())) + "," + std::to_string(p1.Y() - centroid.Y()) + "," + std::to_string(p1.Z() - centroid.Z());
+    config = config + "*1," + std::to_string(-(p2.X() - centroid.X())) + "," + std::to_string(p2.Y() - centroid.Y()) + "," + std::to_string(p2.Z() - centroid.Z());
+    config = config + "*2," + std::to_string(-(p3.X() - centroid.X())) + "," + std::to_string(p3.Y() - centroid.Y()) + "," + std::to_string(p3.Z() - centroid.Z());
 
     return config;
 }

@@ -15,6 +15,7 @@ add_library(SaPlugin SHARED
     src/SaAnchor.cpp
     src/LinkModel/SaLinkModel.cpp
     src/LinkModel/SaSimpleLink.cpp
+    src/LinkModel/SaMavlinkLink.cpp
 )
 
 target_include_directories(SaPlugin PRIVATE
