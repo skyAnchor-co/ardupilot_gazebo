@@ -1,4 +1,4 @@
-#include "LinkModel/SaMavlinkLink.hpp"
+#include "comm/SaMavlinkLink.hpp"
 
 #include <arpa/inet.h>
 #include <netinet/in.h>

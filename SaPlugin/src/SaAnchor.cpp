@@ -1,5 +1,6 @@
 #include "SaAnchor.hpp"
 
+
 namespace sa
 {
 
@@ -10,9 +11,12 @@ const int SaAnchor::getId(void) const
     return m_id;
 }
 
-RFCState SaAnchor::getRFCState(void) const
+RFCState SaAnchor::getRFCState(const SaRadar& primary)
 {
-    return RFCState {.rollRad = 0.0f, .pitchRad = 0.0f, .tx2MinusTx1Db = 10.0f, .tx3MinusTx1Db = 0.0f};
+    const SaLinkMeasurement measurement = measureLink(primary, static_cast<std::uint8_t>(m_id));
+    return RFCState {.rollRad = 0.0f, .pitchRad = 0.0f,
+                     .tx2MinusTx1Db = static_cast<float>(measurement.tx2MinusTx1Db),
+                     .tx3MinusTx1Db = static_cast<float>(measurement.tx3MinusTx1Db)};
 }
 
 

@@ -32,7 +32,7 @@ void SaPlugin::PostUpdate(const gz::sim::UpdateInfo& info, const gz::sim::Entity
     updateSkyPoses(ecm);
     updateAnchorPoses(ecm);
 
-    for (const SimulatedRadar_s<SaAnchor>& anchor : m_secondaries)
+    for (SimulatedRadar_s<SaAnchor>& anchor : m_secondaries)
     {
         m_primary->radar.procesAnchor(anchor.radar);
         SaLinkMeasurement measurement = m_primary->radar.getMeasurement(anchor.radar.getId());
@@ -87,7 +87,7 @@ bool SaPlugin::initDevices(const gz::sim::EntityComponentManager& ecm)
         {
             return false;
         }
-        m_primary = SimulatedRadar_s<SaSky> {.linkEntity = *matches.begin(), .radar = SaSky(std::make_unique<SaSimpleLink>(1.0, 60.0, 100), secPos2Config())};
+        m_primary = SimulatedRadar_s<SaSky> {.linkEntity = *matches.begin(), .radar = SaSky(std::make_unique<SaSimpleLink>(1.0, 60.0, 100), secPos2Config(), 5762, 8765)};
         updateSkyPoses(ecm);
 
         return true;

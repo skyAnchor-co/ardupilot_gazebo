@@ -1,3 +1,6 @@
+# SHA-1 and base64 for the WebSocket handshake (comm/SaWebSocketServer).
+find_package(OpenSSL REQUIRED)
+
 # --- RLM6843 MSS core: prebuilt library + its public headers copied into this plugin ---
 add_library(arc_mss_core SHARED IMPORTED)
 set_target_properties(arc_mss_core PROPERTIES
@@ -15,7 +18,8 @@ add_library(SaPlugin SHARED
     src/SaAnchor.cpp
     src/LinkModel/SaLinkModel.cpp
     src/LinkModel/SaSimpleLink.cpp
-    src/LinkModel/SaMavlinkLink.cpp
+    src/comm/SaMavlinkLink.cpp
+    src/comm/SaWebSocketServer.cpp
 )
 
 target_include_directories(SaPlugin PRIVATE
@@ -25,6 +29,7 @@ target_include_directories(SaPlugin PRIVATE
 target_link_libraries(SaPlugin PRIVATE
     gz-sim${GZ_SIM_VER}::gz-sim${GZ_SIM_VER}
     arc_mss_core
+    OpenSSL::Crypto
 )
 
 # .so goes to build/ because run-simulation.sh looks for plugins there.

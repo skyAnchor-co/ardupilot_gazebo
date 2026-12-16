@@ -19,7 +19,7 @@ class SaAnchor : public SaRadar
 public:
     SaAnchor(std::unique_ptr<SaLinkModel> linkModel, int id);
     const int getId(void) const;
-    RFCState getRFCState(void) const;
+    RFCState getRFCState(const SaRadar& primary);
 
 private:
     int m_id;

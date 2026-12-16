@@ -2,7 +2,7 @@
 
 #include <random>
 
-#include "SaLinkModel.hpp"
+#include "LinkModel/SaLinkModel.hpp"
 
 
 class SaSimpleLink : public SaLinkModel
