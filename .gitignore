@@ -1,7 +1,7 @@
 build/
 Build/
 bin/
-lib/
+/lib/
 msg_gen/
 srv_gen/
 msg/*Action.msg

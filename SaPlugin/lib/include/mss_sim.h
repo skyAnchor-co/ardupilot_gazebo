@@ -1,0 +1,86 @@
+#ifndef MSS_SIM_H_
+#define MSS_SIM_H_
+
+/* Simulation-only API used by the host (Gazebo plugin) to drive the MSS core. */
+
+#include <stdint.h>
+#include "diagnostics/diagnostics.h"   /* DiagnosticsData_u */
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+
+
+/* Sets the time returned by MssPort_getTimeMs(). Called every simulation step. */
+void MssSim_setTimeMs(uint32_t timeMs);
+
+/* Configures the MSS core with the firmware defaults and registers one TRLT
+ * binding for the MAVLink precision-landing application.
+ * trltConfig: anchor positions "id,x,y,z*id,x,y,z*...", e.g. "0,1,-1,0*1,0,1,0*2,-1,-1,0".
+ * Returns 0 on success. Call once before any other MSS processing. */
+int32_t MssSim_init(const char* trltConfig);
+
+/* Feeds one DSS output report batch into the MSS core, the same data the DSS sends
+ * over the mailbox (MMWDEMO_DSS2MSS_OUTPUT_REPORT_BATCH): MAX_IDS packed outputReport_t.
+ * Runs the location engine once all IDs of the batch are in.
+ * Returns 1 when a new position was computed, 0 when not, -1 on a size mismatch. */
+int32_t MssSim_processReports(const void* reports, uint32_t size);
+
+/* One primary-to-anchor link measurement from the simulator for one step. */
+typedef struct
+{
+    uint8_t id;        /* anchor (secondary) ID, 0..3 */
+    uint8_t detected;  /* 0 when the primary has no lock on this anchor in this step */
+    float   rangeM;    /* measured range [m] */
+    float   snrDb;     /* measured SNR [dB] */
+} MssSimMeasurement_s;
+
+/* Encodes measurements into a DSS output report batch with the radar parameters
+ * set by MssSim_init() and feeds it to MssSim_processReports().
+ * IDs not listed, not detected or out of the radar range are sent as reports without lock.
+ * Returns the MssSim_processReports() result, or -1 on NULL, count > 4 or an ID > 3. */
+int32_t MssSim_processMeasurements(const MssSimMeasurement_s* measurements, uint32_t count);
+
+/* Drone attitude as sent by the flight controller in MAVLink ATTITUDE [rad].
+ * Call every simulation step (at least every 300 ms); the first call after
+ * MssSim_init() always reports a timeout, valid from the second call. */
+void MssSim_setAttitude(float rollRad, float pitchRad, float yawRad);
+
+/* State of one anchor (secondary) as received over RFC SENSE_STREAM.
+ * tx2MinusTx1Db / tx3MinusTx1Db: polarisation SNR differences measured by the anchor [dB].
+ * Call every simulation step for each anchor; valid from the second call, like above. */
+void MssSim_setRemoteState(uint8_t id, float rollRad, float pitchRad,
+                           float tx2MinusTx1Db, float tx3MinusTx1Db);
+
+/* Copies the location engine diagnostics of binding 0 into *out (caller-owned).
+ * This is the exact payload mavlink.c sends as DEBUG_FLOAT_ARRAY (out->floatArrayData);
+ * fields can be read by name through out->structData.
+ * Returns 1 when filled, 0 before the first processed batch (out zeroed), -1 when out is NULL. */
+int32_t MssSim_getDiagnostics(DiagnosticsData_u* out);
+
+/* Buffer size that always fits all packets of one MssSim_mavlinkTx() call. */
+#define MSS_SIM_MAVLINK_TX_MAX 1024U
+
+/* MAVLink link to the flight controller as a byte stream (the UART on TI).
+ *
+ * MssSim_mavlinkTx() writes into buf:
+ *  - HEARTBEAT every ~333 ms of sim time (MssSim_setTimeMs()), like the TI firmware,
+ *  and for the last processed batch:
+ *  - LANDING_TARGET in MAV_FRAME_BODY_FRD, only when the location state is OK,
+ *  - DEBUG_FLOAT_ARRAY with the diagnostics (the MssSim_getDiagnostics() payload).
+ * Call it once after each MssSim_processMeasurements(). Returns the number of bytes
+ * written; 0 when there is nothing to send. Packets that do not fit in maxLen are
+ * dropped (use MSS_SIM_MAVLINK_TX_MAX).
+ *
+ * MssSim_mavlinkRx() takes bytes received from the flight controller. The sim has
+ * no MAVLink receiver yet, so it ignores them; attitude comes from MssSim_setAttitude(). */
+uint32_t MssSim_mavlinkTx(uint8_t* buf, uint32_t maxLen);
+void MssSim_mavlinkRx(const uint8_t* buf, uint32_t len);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* MSS_SIM_H_ */
