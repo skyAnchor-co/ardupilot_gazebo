@@ -1,21 +1,38 @@
 #pragma once
 
 #include <random>
+#include <unordered_map>
+#include <cstdint>
 
 #include "LinkModel/SaLinkModel.hpp"
 
 
+// Defaults fitted to real data: AMS regression rig (2026-12-11) and flight logs 96/97 (2026-07-30).
+struct SaSimpleLinkParams
+{
+    double rangeSigmaM         = 0.015; // constant, not proportional to range
+    double snrAt1mDb           = 53.0;
+    double snrDbPerDecade      = 15.4; // snr = snrAt1mDb - snrDbPerDecade * log10(r)
+    double snrSigmaDb          = 1.8;
+    double polarisationSigmaDb = 0.8;   // on each of tx2-tx1, tx3-tx1
+    double dropoutStartProb    = 0.007; // per step, while locked
+    double dropoutEndProb      = 0.2;   // per step, while lost (mean burst 5 steps)
+    double snrLockThresholdDb  = 16.0;
+};
+
 class SaSimpleLink : public SaLinkModel
 {
 public:
-    SaSimpleLink(float stdDevPerc, double snrAt1mDb, std::uint32_t seed);
+    SaSimpleLink(const SaSimpleLinkParams& params, std::uint32_t seed);
 
     SaLinkMeasurement measure(const gz::math::Pose3d& localPose, const gz::math::Pose3d& remotePose, std::uint8_t remoteId) override;
 
 protected:
 private:
-    double m_snrAt1mDb;
+    SaSimpleLinkParams m_params;
     std::mt19937 m_rng;
-    std::normal_distribution<double> m_rangeNoise;
-    double m_stdDevPerc;
+    std::normal_distribution<double> m_gauss;          // N(0, 1), scaled per use
+    std::uniform_real_distribution<double> m_uniform;  // U(0, 1)
+    std::unordered_map<std::uint8_t, bool> m_lost;     // dropout state per remote: one model measures several links
+
 };

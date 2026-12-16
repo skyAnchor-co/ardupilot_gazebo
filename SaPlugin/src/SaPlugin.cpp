@@ -65,21 +65,21 @@ bool SaPlugin::initDevices(const gz::sim::EntityComponentManager& ecm)
         {
             return false;
         }
-        m_secondaries.push_back(SimulatedRadar_s<SaAnchor> {.linkEntity = *matches.begin(), .radar = SaAnchor(std::make_unique<SaSimpleLink>(1.0, 60.0, 101), 0)});
+        m_secondaries.push_back(SimulatedRadar_s<SaAnchor> {.linkEntity = *matches.begin(), .radar = SaAnchor(std::make_unique<SaSimpleLink>(SaSimpleLinkParams{}, 101), 0)});
 
         matches = gz::sim::entitiesFromScopedName("landing_pad::secondary_1_link", ecm);
         if (matches.size() != 1)
         {
             return false;
         }
-        m_secondaries.push_back(SimulatedRadar_s<SaAnchor> {.linkEntity = *matches.begin(), .radar = SaAnchor(std::make_unique<SaSimpleLink>(1.0, 60.0, 102), 1)});
+        m_secondaries.push_back(SimulatedRadar_s<SaAnchor> {.linkEntity = *matches.begin(), .radar = SaAnchor(std::make_unique<SaSimpleLink>(SaSimpleLinkParams{}, 102), 1)});
 
         matches = gz::sim::entitiesFromScopedName("landing_pad::secondary_2_link", ecm);
         if (matches.size() != 1)
         {
             return false;
         }
-        m_secondaries.push_back(SimulatedRadar_s<SaAnchor> {.linkEntity = *matches.begin(), .radar = SaAnchor(std::make_unique<SaSimpleLink>(1.0, 60.0, 103), 2)});
+        m_secondaries.push_back(SimulatedRadar_s<SaAnchor> {.linkEntity = *matches.begin(), .radar = SaAnchor(std::make_unique<SaSimpleLink>(SaSimpleLinkParams{}, 103), 2)});
 
         updateAnchorPoses(ecm);
         matches = gz::sim::entitiesFromScopedName("iris_with_gimbal::iris_with_standoffs::base_link", ecm);
@@ -87,7 +87,7 @@ bool SaPlugin::initDevices(const gz::sim::EntityComponentManager& ecm)
         {
             return false;
         }
-        m_primary = SimulatedRadar_s<SaSky> {.linkEntity = *matches.begin(), .radar = SaSky(std::make_unique<SaSimpleLink>(1.0, 60.0, 100), secPos2Config(), 5762, 8765)};
+        m_primary = SimulatedRadar_s<SaSky> {.linkEntity = *matches.begin(), .radar = SaSky(std::make_unique<SaSimpleLink>(SaSimpleLinkParams{}, 100), secPos2Config(), 5762, 8765)};
         updateSkyPoses(ecm);
 
         return true;
