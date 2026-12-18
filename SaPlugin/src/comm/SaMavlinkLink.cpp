@@ -1,5 +1,7 @@
 #include "comm/SaMavlinkLink.hpp"
 
+#include <cerrno>
+
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -17,7 +19,16 @@ SaMavlinkLink::~SaMavlinkLink()
 
 void SaMavlinkLink::send(const std::vector<std::uint8_t>& bytes)
 {
-    if (bytes.empty() || !connectIfNeeded())
+    if (!connectIfNeeded())
+    {
+        return;
+    }
+    if (!receiveAvailable())
+    {
+        closeSocket(); // reconnect on the next call
+        return;
+    }
+    if (bytes.empty())
     {
         return;
     }
@@ -50,6 +61,33 @@ bool SaMavlinkLink::connectIfNeeded()
         return false;
     }
     return true;
+}
+
+bool SaMavlinkLink::receiveAvailable()
+{
+    std::uint8_t chunk[4096];
+    while (true)
+    {
+        // MSG_DONTWAIT: the socket is blocking for connect(), but reading must not stop Gazebo.
+        const ssize_t n = ::recv(m_fd, chunk, sizeof(chunk), MSG_DONTWAIT);
+        if (n > 0)
+        {
+            m_received.insert(m_received.end(), chunk, chunk + n);
+            continue;
+        }
+        if (n == 0)
+        {
+            return false; // SITL closed the connection
+        }
+        return (errno == EAGAIN) || (errno == EWOULDBLOCK) || (errno == EINTR);
+    }
+}
+
+std::vector<std::uint8_t> SaMavlinkLink::takeReceived()
+{
+    std::vector<std::uint8_t> received;
+    received.swap(m_received);
+    return received;
 }
 
 void SaMavlinkLink::closeSocket()

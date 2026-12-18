@@ -35,8 +35,10 @@ void SaSky::procesAnchor(SaAnchor& anchor)
 int SaSky::step(std::uint32_t timeMs)
 {
     MssSim_setTimeMs(timeMs);
-    const gz::math::Quaterniond q = getWorldPose().Rot();
-    MssSim_setAttitude(static_cast<float>(q.Roll()), static_cast<float>(-q.Pitch()), static_cast<float>(yawNedRad()));
+
+    // // Only for MSS_SIM_MAVLINK_LEGACY. With FIRMWARE, mavlink.c takes the attitude from the SITL ATTITUDE messages.
+    // const gz::math::Quaterniond q = getWorldPose().Rot();
+    // MssSim_setAttitude(static_cast<float>(q.Roll()), static_cast<float>(-q.Pitch()), static_cast<float>(yawNedRad()));
 
     std::vector<MssSimMeasurement_s> buff;
     for (std::pair<const std::uint8_t, SaLinkMeasurement>& entry : m_measurements)
@@ -55,13 +57,14 @@ int SaSky::step(std::uint32_t timeMs)
     int ret = MssSim_processMeasurements(buff.data(), buff.size());
     // Called also with no bytes: the sinks use it for connection housekeeping.
     const std::vector<std::uint8_t> bytes = takeMavlinkTx();
-    for (const std::unique_ptr<SaByteSink>& output : m_outputs)
+    for (std::size_t link = 0; link < m_outputs.size(); ++link)
     {
-        output->send(bytes);
-        const std::vector<std::uint8_t> received = output->takeReceived();
+        m_outputs[link]->send(bytes);
+        // Each output is a separate byte stream: its index is the firmware Rx link.
+        const std::vector<std::uint8_t> received = m_outputs[link]->takeReceived();
         if (!received.empty())
         {
-            MssSim_mavlinkRx(received.data(), static_cast<std::uint32_t>(received.size()));
+            MssSim_mavlinkRx(static_cast<std::uint8_t>(link), received.data(), static_cast<std::uint32_t>(received.size()));
         }
     }
 

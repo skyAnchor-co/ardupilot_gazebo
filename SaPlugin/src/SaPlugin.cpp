@@ -36,16 +36,16 @@ void SaPlugin::PostUpdate(const gz::sim::UpdateInfo& info, const gz::sim::Entity
     {
         m_primary->radar.procesAnchor(anchor.radar);
         SaLinkMeasurement measurement = m_primary->radar.getMeasurement(anchor.radar.getId());
-        if (timeMs.count() % 1000 == 0)
-        {
-            std::cout << "  id=" << static_cast<int>(measurement.remoteId) << " r=" << measurement.rangeM << " snr=" << measurement.snrDb << std::endl;
-        }
+        // if (timeMs.count() % 1000 == 0)
+        // {
+        //     std::cout << "  id=" << static_cast<int>(measurement.remoteId) << " r=" << measurement.rangeM << " snr=" << measurement.snrDb << std::endl;
+        // }
     }
     int stat = m_primary->radar.step(timeMs.count());
-    if (timeMs.count() % 1000 == 0)
-    {
-        std::cout << stat << std::endl;
-    }
+    // if (timeMs.count() % 1000 == 0)
+    // {
+    //     std::cout << stat << std::endl;
+    // }
 }
 
 

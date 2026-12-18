@@ -63,7 +63,10 @@ int32_t MssSim_processMeasurements(const MssSimMeasurement_s* measurements, uint
 
 /* Drone attitude as sent by the flight controller in MAVLink ATTITUDE [rad].
  * Call every simulation step (at least every 300 ms); the first call after
- * MssSim_init() always reports a timeout, valid from the second call. */
+ * MssSim_init() always reports a timeout, valid from the second call.
+ * With MSS_SIM_MAVLINK_FIRMWARE mavlink.c also sets the attitude from the ATTITUDE messages
+ * received through MssSim_mavlinkRx(), as on TI; then call this only when the attitude
+ * should not come from the flight controller (e.g. no SITL connected). */
 void MssSim_setAttitude(float rollRad, float pitchRad, float yawRad);
 
 /* State of one anchor (secondary) as received over RFC SENSE_STREAM.
@@ -95,12 +98,15 @@ int32_t MssSim_getDiagnostics(DiagnosticsData_u* out);
  * Call it once after each MssSim_processMeasurements(). Returns the number of bytes
  * written; 0 when there is nothing to send.
  *
- * MssSim_mavlinkRx() takes bytes received from the flight controller or a GCS (the UART
- * input on TI). With MSS_SIM_MAVLINK_FIRMWARE they go to the mavlink.c receiver, and its
- * replies come out of the next MssSim_mavlinkTx(). With MSS_SIM_MAVLINK_LEGACY they are
- * ignored; attitude comes from MssSim_setAttitude(). */
+ * MssSim_mavlinkRx() takes bytes received on one link (the UART input on TI), e.g. from
+ * SITL or ARC Web. link is the index of the byte stream, 0 .. MSS_SIM_MAVLINK_RX_LINKS-1;
+ * each link has its own frame parser, so frames split between calls never mix with
+ * another link. With MSS_SIM_MAVLINK_FIRMWARE the whole frames go to the mavlink.c
+ * receiver, and its replies come out of the next MssSim_mavlinkTx(). With
+ * MSS_SIM_MAVLINK_LEGACY they are ignored; attitude comes from MssSim_setAttitude(). */
+#define MSS_SIM_MAVLINK_RX_LINKS 4U
 uint32_t MssSim_mavlinkTx(uint8_t* buf, uint32_t maxLen);
-void MssSim_mavlinkRx(const uint8_t* buf, uint32_t len);
+void MssSim_mavlinkRx(uint8_t link, const uint8_t* buf, uint32_t len);
 
 #ifdef __cplusplus
 }
