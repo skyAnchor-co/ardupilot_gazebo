@@ -95,8 +95,10 @@ int32_t MssSim_getDiagnostics(DiagnosticsData_u* out);
  * Call it once after each MssSim_processMeasurements(). Returns the number of bytes
  * written; 0 when there is nothing to send.
  *
- * MssSim_mavlinkRx() takes bytes received from the flight controller. The sim has
- * no MAVLink receiver yet, so it ignores them; attitude comes from MssSim_setAttitude(). */
+ * MssSim_mavlinkRx() takes bytes received from the flight controller or a GCS (the UART
+ * input on TI). With MSS_SIM_MAVLINK_FIRMWARE they go to the mavlink.c receiver, and its
+ * replies come out of the next MssSim_mavlinkTx(). With MSS_SIM_MAVLINK_LEGACY they are
+ * ignored; attitude comes from MssSim_setAttitude(). */
 uint32_t MssSim_mavlinkTx(uint8_t* buf, uint32_t maxLen);
 void MssSim_mavlinkRx(const uint8_t* buf, uint32_t len);
 

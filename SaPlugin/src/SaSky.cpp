@@ -58,6 +58,11 @@ int SaSky::step(std::uint32_t timeMs)
     for (const std::unique_ptr<SaByteSink>& output : m_outputs)
     {
         output->send(bytes);
+        const std::vector<std::uint8_t> received = output->takeReceived();
+        if (!received.empty())
+        {
+            MssSim_mavlinkRx(received.data(), static_cast<std::uint32_t>(received.size()));
+        }
     }
 
     return ret;

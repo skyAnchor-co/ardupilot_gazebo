@@ -11,8 +11,8 @@ namespace sa
 {
 
 // Minimal WebSocket server (RFC 6455) for one client, e.g. ARC Web on ws://localhost:<port>.
-// Every send() goes to the client as one binary frame. Frames from the client are read
-// and dropped (the sim has no MAVLink receiver yet); close and ping are answered.
+// Every send() goes to the client as one binary frame. Binary frames from the client
+// are returned by takeReceived(); close and ping are answered.
 // All sockets are non-blocking and only touched inside send(), so it never blocks Gazebo.
 class SaWebSocketServer : public SaByteSink
 {
@@ -25,6 +25,9 @@ public:
 
     // Accepts a client, completes its handshake, drains what it sent, then sends the bytes.
     void send(const std::vector<std::uint8_t>& bytes) override;
+
+    // Unmasked payload of the binary frames received from the client since the last call.
+    std::vector<std::uint8_t> takeReceived() override;
 
 private:
     enum class ClientState
@@ -48,7 +51,8 @@ private:
     int m_listenFd {-1};
     int m_clientFd {-1};
     ClientState m_state {ClientState::None};
-    std::vector<std::uint8_t> m_rx; // bytes received from the client, not parsed yet
+    std::vector<std::uint8_t> m_rx;       // bytes received from the client, not parsed yet
+    std::vector<std::uint8_t> m_received; // payload of binary frames, until takeReceived()
 };
 
 } // namespace sa

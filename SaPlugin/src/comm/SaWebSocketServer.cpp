@@ -263,7 +263,15 @@ void SaWebSocketServer::readFrames()
                 return;
             }
         }
-        // Data frames (MAVLink requests from ARC Web) are dropped: no MAVLink receiver in the sim yet.
+        if (opcode == kOpcodeBinary)
+        {
+            // MAVLink from ARC Web: client frames are masked, keep the unmasked payload.
+            for (std::size_t i = 0; i < static_cast<std::size_t>(len); ++i)
+            {
+                const std::uint8_t mask = masked ? m_rx[maskOffset + (i % 4)] : 0;
+                m_received.push_back(m_rx[header + i] ^ mask);
+            }
+        }
         m_rx.erase(m_rx.begin(), m_rx.begin() + static_cast<std::ptrdiff_t>(frameSize));
     }
 }
@@ -351,6 +359,13 @@ void SaWebSocketServer::closeClient(const char* reason)
     }
     m_state = ClientState::None;
     m_rx.clear();
+}
+
+std::vector<std::uint8_t> SaWebSocketServer::takeReceived()
+{
+    std::vector<std::uint8_t> received;
+    received.swap(m_received);
+    return received;
 }
 
 } // namespace sa
