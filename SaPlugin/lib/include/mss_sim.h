@@ -13,6 +13,19 @@ extern "C" {
 
 
 
+/* Who builds the MAVLink frames returned by MssSim_mavlinkTx(). */
+typedef enum
+{
+    /* Sim copy of the firmware output: HEARTBEAT, LANDING_TARGET, DEBUG_FLOAT_ARRAY. */
+    MSS_SIM_MAVLINK_LEGACY = 0,
+    /* The firmware MAVLink application (mavlink.c), as on the TI target. */
+    MSS_SIM_MAVLINK_FIRMWARE = 1,
+} MssSimMavlinkSource_e;
+
+/* Selects the MAVLink source; default MSS_SIM_MAVLINK_LEGACY.
+ * Call before MssSim_init(), which starts the firmware MAVLink application when needed. */
+void MssSim_setMavlinkSource(MssSimMavlinkSource_e source);
+
 /* Sets the time returned by MssPort_getTimeMs(). Called every simulation step. */
 void MssSim_setTimeMs(uint32_t timeMs);
 
@@ -35,6 +48,11 @@ typedef struct
     uint8_t detected;  /* 0 when the primary has no lock on this anchor in this step */
     float   rangeM;    /* measured range [m] */
     float   snrDb;     /* measured SNR [dB] */
+    /* Direction to the anchor in the primary antenna frame (x right, y forward,
+     * z from the antenna towards the pad), as math3d.c native_to_cart() expects:
+     * azimuthRad = asin(x / r), elevationRad = asin(y / r). */
+    float   azimuthRad;
+    float   elevationRad;
 } MssSimMeasurement_s;
 
 /* Encodes measurements into a DSS output report batch with the radar parameters
@@ -65,14 +83,17 @@ int32_t MssSim_getDiagnostics(DiagnosticsData_u* out);
 
 /* MAVLink link to the flight controller as a byte stream (the UART on TI).
  *
- * MssSim_mavlinkTx() writes into buf:
+ * MssSim_mavlinkTx() writes into buf. With MSS_SIM_MAVLINK_LEGACY:
  *  - HEARTBEAT every ~333 ms of sim time (MssSim_setTimeMs()), like the TI firmware,
  *  and for the last processed batch:
  *  - LANDING_TARGET in MAV_FRAME_BODY_FRD, only when the location state is OK,
  *  - DEBUG_FLOAT_ARRAY with the diagnostics (the MssSim_getDiagnostics() payload).
+ * Packets that do not fit in maxLen are dropped (use MSS_SIM_MAVLINK_TX_MAX).
+ * With MSS_SIM_MAVLINK_FIRMWARE: everything mavlink.c sent since the last call, as
+ * configured in the sim app config. Bytes that do not fit in maxLen are kept for the
+ * next call, so frames may be split between calls (it is a byte stream).
  * Call it once after each MssSim_processMeasurements(). Returns the number of bytes
- * written; 0 when there is nothing to send. Packets that do not fit in maxLen are
- * dropped (use MSS_SIM_MAVLINK_TX_MAX).
+ * written; 0 when there is nothing to send.
  *
  * MssSim_mavlinkRx() takes bytes received from the flight controller. The sim has
  * no MAVLink receiver yet, so it ignores them; attitude comes from MssSim_setAttitude(). */

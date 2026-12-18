@@ -1,7 +1,7 @@
 #include "LinkModel/SaSimpleLink.hpp"
 
-#include <cmath>
 #include <algorithm>
+#include <cmath>
 
 SaSimpleLink::SaSimpleLink(const SaSimpleLinkParams& params, std::uint32_t seed) : m_params(params), m_rng(seed), m_gauss(0.0, 1.0), m_uniform(0.0, 1.0) {}
 
@@ -20,12 +20,20 @@ SaLinkMeasurement SaSimpleLink::measure(const gz::math::Pose3d& localPose, const
     }
 
     // Range clamped at 0.1 m: log10 must not see 0 if the radars ever touch.
-    measurement.snrDb        = m_params.snrAt1mDb - m_params.snrDbPerDecade * std::log10(std::max(trueRange, 0.1)) + m_params.snrSigmaDb * m_gauss(m_rng);
-    measurement.remoteId     = remoteId;
-    measurement.detected     = !lost && (measurement.snrDb >= m_params.snrLockThresholdDb);
-    measurement.rangeM       = trueRange + m_params.rangeSigmaM * m_gauss(m_rng);
-    measurement.azimuthDeg   = 0.0;
-    measurement.elevationDeg = 0.0;
+    measurement.snrDb    = m_params.snrAt1mDb - m_params.snrDbPerDecade * std::log10(std::max(trueRange, 0.1)) + m_params.snrSigmaDb * m_gauss(m_rng);
+    measurement.remoteId = remoteId;
+    measurement.detected = !lost && (measurement.snrDb >= m_params.snrLockThresholdDb);
+    measurement.rangeM   = trueRange + m_params.rangeSigmaM * m_gauss(m_rng);
+
+    // Direction to the remote radar in the local body frame (Gazebo FLU: x forward, y left, z up).
+    const gz::math::Vector3d toRemote = localPose.Rot().RotateVectorReverse(remotePose.Pos() - localPose.Pos());
+    // Primary antenna frame as in the firmware native_to_cart(): x right, y forward, z towards the pad.
+    const double rightM      = -toRemote.Y();
+    const double forwardM    = toRemote.X();
+    const double safeRange   = std::max(trueRange, 0.1);
+    
+    measurement.azimuthDeg   = GZ_RTOD(std::asin(std::clamp(rightM / safeRange, -1.0, 1.0))) + m_params.azimuthSigmaDeg * m_gauss(m_rng);
+    measurement.elevationDeg = GZ_RTOD(std::asin(std::clamp(forwardM / safeRange, -1.0, 1.0))) + m_params.elevationSigmaDeg * m_gauss(m_rng);
 
     // Local = anchor, remote = primary. Anchor antenna tx2 (0 deg) points along config +y (north)
     // when the anchor yaw in Gazebo is 0, so for such an anchor theta equals the drone NED yaw.

@@ -12,8 +12,6 @@
 #include "comm/SaByteSink.hpp"
 #include "comm/SaMavlinkLink.hpp"
 #include "comm/SaWebSocketServer.hpp"
-#include "diagnostics/diagnostics.h"
-
 
 namespace sa
 {
@@ -28,8 +26,6 @@ public:
     int step(std::uint32_t timeMs);
     void procesAnchor(SaAnchor& anchor);
     SaLinkMeasurement getMeasurement(int id);
-    bool getDiagnostics(DiagnosticsData_u& out) const;
-
 
 private:
     std::unordered_map<uint8_t, SaLinkMeasurement> m_measurements;

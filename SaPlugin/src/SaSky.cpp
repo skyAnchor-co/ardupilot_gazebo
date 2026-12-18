@@ -8,6 +8,7 @@ namespace sa
 {
 SaSky::SaSky(std::unique_ptr<SaLinkModel> linkModel, const std::string& trltConfig, std::uint16_t mavlinkPort) : SaRadar(std::move(linkModel))
 {
+    MssSim_setMavlinkSource(MSS_SIM_MAVLINK_FIRMWARE);
     int ret = MssSim_init(trltConfig.c_str());
     if (ret != 0)
     {
@@ -43,10 +44,12 @@ int SaSky::step(std::uint32_t timeMs)
         const SaLinkMeasurement& meas = entry.second;
         buff.push_back(
             MssSimMeasurement_s {
-                .id       = meas.remoteId,
-                .detected = static_cast<std::uint8_t>(meas.detected),
-                .rangeM   = static_cast<float>(meas.rangeM),
-                .snrDb    = static_cast<float>(meas.snrDb)});
+                .id           = meas.remoteId,
+                .detected     = static_cast<std::uint8_t>(meas.detected),
+                .rangeM       = static_cast<float>(meas.rangeM),
+                .snrDb        = static_cast<float>(meas.snrDb),
+                .azimuthRad   = static_cast<float>(GZ_DTOR(meas.azimuthDeg)),
+                .elevationRad = static_cast<float>(GZ_DTOR(meas.elevationDeg))});
     }
     m_measurements.clear();
     int ret = MssSim_processMeasurements(buff.data(), buff.size());
@@ -63,11 +66,6 @@ int SaSky::step(std::uint32_t timeMs)
 SaLinkMeasurement SaSky::getMeasurement(int id)
 {
     return m_measurements.at(id);
-}
-
-bool SaSky::getDiagnostics(DiagnosticsData_u& out) const
-{
-    return MssSim_getDiagnostics(&out) == 1;
 }
 
 std::vector<std::uint8_t> SaSky::takeMavlinkTx()

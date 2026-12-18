@@ -115,7 +115,9 @@ std::string SaPlugin::secPos2Config(void)
     gz::math::Vector3d p2 = m_secondaries[1].radar.getWorldPose().Pos();
     gz::math::Vector3d p3 = m_secondaries[2].radar.getWorldPose().Pos();
 
-    const gz::math::Vector3d centroid = (p1 + p2 + p3) / 3.0; // middle of triangle
+    //const gz::math::Vector3d centroid = (p1 + p2 + p3) / 3.0; // middle of triangle
+    const gz::math::Vector3d centroid = p2; //Centre in p2
+
 
     config = "0," + std::to_string(-(p1.X() - centroid.X())) + "," + std::to_string(p1.Y() - centroid.Y()) + "," + std::to_string(p1.Z() - centroid.Z());
     config = config + "*1," + std::to_string(-(p2.X() - centroid.X())) + "," + std::to_string(p2.Y() - centroid.Y()) + "," + std::to_string(p2.Z() - centroid.Z());

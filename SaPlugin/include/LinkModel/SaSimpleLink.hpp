@@ -1,8 +1,8 @@
 #pragma once
 
+#include <cstdint>
 #include <random>
 #include <unordered_map>
-#include <cstdint>
 
 #include "LinkModel/SaLinkModel.hpp"
 
@@ -18,6 +18,8 @@ struct SaSimpleLinkParams
     double dropoutStartProb    = 0.007; // per step, while locked
     double dropoutEndProb      = 0.2;   // per step, while lost (mean burst 5 steps)
     double snrLockThresholdDb  = 16.0;
+    double azimuthSigmaDeg     = 0.45;
+    double elevationSigmaDeg   = 0.17;
 };
 
 class SaSimpleLink : public SaLinkModel
@@ -31,8 +33,7 @@ protected:
 private:
     SaSimpleLinkParams m_params;
     std::mt19937 m_rng;
-    std::normal_distribution<double> m_gauss;          // N(0, 1), scaled per use
-    std::uniform_real_distribution<double> m_uniform;  // U(0, 1)
-    std::unordered_map<std::uint8_t, bool> m_lost;     // dropout state per remote: one model measures several links
-
+    std::normal_distribution<double> m_gauss;         // N(0, 1), scaled per use
+    std::uniform_real_distribution<double> m_uniform; // U(0, 1)
+    std::unordered_map<std::uint8_t, bool> m_lost;    // dropout state per remote: one model measures several links
 };
