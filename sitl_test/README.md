@@ -121,6 +121,7 @@ The logs go to `sitl_test/runs/<date_time>/<scenario>/` (ignored by git), or to 
 |---|---|
 | `scenario.log` | flight progress and the check results |
 | `scenario.tlog` | MAVLink telemetry of the scenario, e.g. for MAVExplorer |
+| `scenario.parm` | the `sim.params` of the scenario as given to SITL |
 | `gazebo.log`, `sitl.log`, `run_sitl.log` | output of Gazebo, ArduCopter SITL and the start script |
 
 Ctrl+C stops the test and the simulation. Don't move or delete the run directory while the
@@ -146,6 +147,25 @@ checks:                           # evaluated after the steps
 
 Optional keys: `drone_model` (default `iris_with_gimbal`) and `target: {model, link}` (default
 `landing_pad` / `secondary_1_link`: anchor 1, the ARC trilateration origin).
+
+### SITL parameters (`sim.params`)
+
+```yaml
+sim:
+  params: {SIM_GPS1_GLTCH_X: 0.00001, SIM_BARO_RND: 0.5}
+```
+
+The parameters are applied from the SITL start, on top of `config/arc-plnd.parm`:
+`run_tests.sh` writes them to `scenario.parm` in the scenario's log directory and starts
+SITL with `run_sitl.sh --params scenario.parm`. Before the steps, the scenario reads every
+parameter back from SITL. An unknown name (SITL ignores it silently) or a different value
+stops the scenario with exit code 2.
+
+Gazebo computes the drone physics, and SITL simulates only the sensors from the Gazebo state.
+So `SIM_*` parameters for sensors and failures work (GPS, baro, compass, e.g. `SIM_GPS1_*`,
+`SIM_BARO_*`, `SIM_MAG*`), and any ArduPilot parameter can be set. Physics parameters do not
+work: wind (`SIM_WIND_*`) is ignored with Gazebo ("wind is not supported yet for JSON sim" in
+ArduPilot `SIM_JSON.cpp`). Wind needs the Gazebo world (e.g. the WindEffects system).
 
 Before the steps, the scenario waits for the ARC heartbeat. Distances are in metres, times
 in seconds. North/east are in NED.

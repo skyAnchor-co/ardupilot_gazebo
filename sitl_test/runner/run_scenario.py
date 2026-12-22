@@ -9,20 +9,26 @@ Scenario file:
   description: ...                    # optional
   drone_model: iris_with_gimbal       # optional, Gazebo model of the drone
   target: {model: landing_pad, link: secondary_1_link}   # optional, the point to land on
+  sim:                                # optional
+    params: {SIM_WIND_SPD: 3}         # SITL parameters on top of config/arc-plnd.parm
   steps:                              # run in order, see steps.py
     - arm: {mode: GUIDED}
     - takeoff: {alt: 10}
   checks:                             # evaluated after the steps, see checks.py
     landing_error: {max_m: 0.3}
 
-Before the steps the scenario waits for the ARC heartbeat and requests the position streams.
+Before the steps the scenario waits for the ARC heartbeat, checks that the sim.params have the
+given values in SITL and requests the position streams. run_tests.sh starts SITL with the
+sim.params (from --write-params); with run_sitl.sh use its --params option.
 
 Exit code: 0 all checks passed, 1 a check failed, 2 the scenario could not be run.
 """
 
 import argparse
 import inspect
+import math
 import os
+import re
 import subprocess
 import sys
 import traceback
@@ -37,7 +43,9 @@ from steps import STEPS, ScenarioContext
 
 ARC_HEARTBEAT_TIMEOUT_S: float = 30.0
 POSITION_STREAM_HZ: float = 5.0
-SCENARIO_KEYS: Tuple[str, ...] = ("name", "description", "drone_model", "target", "steps", "checks")
+SCENARIO_KEYS: Tuple[str, ...] = ("name", "description", "drone_model", "target", "sim", "steps", "checks")
+# ArduPilot parameter names: upper case, digits and underscores, at most 16 characters.
+PARAM_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,15}$")
 
 
 class ScenarioError(Exception):
@@ -63,11 +71,25 @@ def load_scenario(path: str) -> Dict[str, object]:
     scenario.setdefault("name", os.path.splitext(os.path.basename(path))[0])
     scenario.setdefault("description", "")
     scenario.setdefault("drone_model", "iris_with_gimbal")
-    target = scenario.setdefault("target", {})
+    # An empty key ("sim:" with everything below commented out) is null in YAML: no settings.
+    target = scenario["target"] = scenario.get("target") or {}
     if not isinstance(target, dict) or any(key not in ("model", "link") for key in target):
         raise ScenarioError("target must be {model: ..., link: ...}")
     target.setdefault("model", "landing_pad")
     target.setdefault("link", "secondary_1_link")
+
+    sim = scenario["sim"] = scenario.get("sim") or {}
+    if not isinstance(sim, dict) or any(key != "params" for key in sim):
+        raise ScenarioError("sim must be {params: {NAME: value, ...}}")
+    sim_params = sim.setdefault("params", {}) or {}
+    if not isinstance(sim_params, dict):
+        raise ScenarioError("sim.params must be a mapping NAME: value")
+    for name, value in sim_params.items():
+        if not isinstance(name, str) or not PARAM_NAME_RE.match(name):
+            raise ScenarioError(f"sim.params: '{name}' is not an ArduPilot parameter name")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ScenarioError(f"sim.params: {name} must be a number, not {value!r}")
+    sim["params"] = sim_params
 
     steps = scenario.get("steps")
     if not isinstance(steps, list) or not steps:
@@ -95,6 +117,28 @@ def load_scenario(path: str) -> Dict[str, object]:
     return scenario
 
 
+def write_params(params: Dict[str, float], path: str) -> None:
+    """Writes the sim.params as a SITL defaults file ("NAME VALUE" lines; may be empty)."""
+    with open(path, "w", encoding="utf-8") as file:
+        for name, value in params.items():
+            file.write(f"{name} {value}\n")
+
+
+def verify_sim_params(flight: Flight, params: Dict[str, float]) -> None:
+    """SITL ignores unknown names in a defaults file, so a misspelt parameter would silently
+    not apply: every sim.params value is read back before the flight."""
+    for name, expected in params.items():
+        value = flight.get_param(name)
+        if value is None:
+            raise FlightError(f"sim.params: SITL has no parameter {name}")
+        # PARAM_VALUE carries a float32.
+        if not math.isclose(value, expected, rel_tol=1e-5, abs_tol=1e-6):
+            raise FlightError(f"sim.params: {name} is {value:g} in SITL, not {expected:g} "
+                              f"(was the simulation started with the scenario parameters?)")
+    if params:
+        flight.log("sim.params set: " + ", ".join(f"{name}={value:g}" for name, value in params.items()))
+
+
 def run(scenario: Dict[str, object], url: str, tlog: str) -> List[CheckResult]:
     drone_model: str = scenario["drone_model"]
     target_model: str = scenario["target"]["model"]
@@ -110,6 +154,7 @@ def run(scenario: Dict[str, object], url: str, tlog: str) -> List[CheckResult]:
                f"E {context.target_east:.2f} m from the start")
 
     flight.wait_until(lambda: flight.arc_heartbeat_seen, ARC_HEARTBEAT_TIMEOUT_S, "ARC heartbeat (1/192)")
+    verify_sim_params(flight, scenario["sim"]["params"])
     flight.request_stream(mavutil.mavlink.MAVLINK_MSG_ID_GLOBAL_POSITION_INT, POSITION_STREAM_HZ)
     flight.request_stream(mavutil.mavlink.MAVLINK_MSG_ID_LOCAL_POSITION_NED, POSITION_STREAM_HZ)
 
@@ -125,6 +170,8 @@ def main() -> int:
     parser.add_argument("--url", default="tcp:127.0.0.1:5760", help="SITL MAVLink connection (default: %(default)s)")
     parser.add_argument("--tlog", default="scenario.tlog", help="telemetry log of the run (default: %(default)s)")
     parser.add_argument("--check-only", action="store_true", help="only check the scenario file, no flight")
+    parser.add_argument("--write-params", metavar="FILE",
+                        help="only write the sim.params to FILE as a SITL defaults file, no flight")
     args: argparse.Namespace = parser.parse_args()
 
     try:
@@ -133,6 +180,13 @@ def main() -> int:
         print(f"ERROR: invalid scenario {args.scenario}: {error}", file=sys.stderr)
         return 2
     if args.check_only:
+        return 0
+    if args.write_params:
+        try:
+            write_params(scenario["sim"]["params"], args.write_params)
+        except OSError as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
         return 0
     print(f"Scenario {scenario['name']}: {scenario['description']}", flush=True)
 

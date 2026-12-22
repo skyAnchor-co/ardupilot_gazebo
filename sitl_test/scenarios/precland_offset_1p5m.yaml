@@ -6,6 +6,10 @@
 #   description  optional, printed at the start of the run
 #   drone_model  optional, Gazebo model of the drone (default: iris_with_gimbal)
 #   target       optional, the point to land on: {model: landing_pad, link: secondary_1_link}
+#   sim          optional, SITL parameters on top of config/arc-plnd.parm, read back before the
+#                steps:  sim: {params: {SIM_BARO_RND: 0.5}}
+#                Sensor and failure SIM_* parameters work; wind (SIM_WIND_*) does not: Gazebo
+#                computes the physics.
 #   steps        list, run in order:   - step_name: {param: value, ...}
 #   checks       mapping, evaluated after the steps:   check_name: {param: value, ...}
 #
@@ -37,6 +41,12 @@
 
 name: precland_offset_1p5m
 description: Precision landing on the ARC target from a hover 1.5 m north of it at 10 m
+
+
+# sim:
+#   params:
+#     SIM_ACC1_RND: 2.0
+#     SIM_ACC2_RND: 2.0
 
 steps:
   - arm:     {mode: GUIDED}

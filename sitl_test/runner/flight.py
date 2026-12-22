@@ -82,6 +82,8 @@ class Flight:
         self.printed_prearm: set = set()
         self.events: Dict[str, float] = {}
         self.landed: bool = False
+        # Autopilot parameter values received in PARAM_VALUE, by name.
+        self.param_values: Dict[str, float] = {}
 
     def now(self) -> float:
         return time.monotonic() - self.start_time
@@ -136,6 +138,8 @@ class Flight:
         elif msg_type == "LOCAL_POSITION_NED" and compid == AUTOPILOT_COMPID:
             self.north_m = message.x
             self.east_m = message.y
+        elif msg_type == "PARAM_VALUE" and compid == AUTOPILOT_COMPID:
+            self.param_values[message.param_id] = message.param_value
 
     def wait_until(self, condition: Callable[[], bool], timeout_s: float, what: str) -> None:
         end: float = time.monotonic() + timeout_s
@@ -153,6 +157,18 @@ class Flight:
 
     def request_stream(self, message_id: int, rate_hz: float) -> None:
         self.command(mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL, message_id, 1e6 / rate_hz)
+
+    def get_param(self, name: str, timeout_s: float = 5.0) -> Optional[float]:
+        """Reads an autopilot parameter; None if the autopilot has no parameter of that name
+        (it does not answer the request then)."""
+        self.param_values.pop(name, None)
+        end: float = time.monotonic() + timeout_s
+        while time.monotonic() < end:
+            self.mav.mav.param_request_read_send(AUTOPILOT_SYSID, AUTOPILOT_COMPID, name.encode(), -1)
+            self.pump(1.0)
+            if name in self.param_values:
+                return self.param_values[name]
+        return None
 
     def go_to(self, north_m: float, east_m: float, alt_m: float) -> None:
         self.mav.mav.set_position_target_local_ned_send(0, AUTOPILOT_SYSID, AUTOPILOT_COMPID,

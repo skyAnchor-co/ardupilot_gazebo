@@ -13,7 +13,7 @@ Usage: $(basename "$0") [--gui] [--out DIR] SCENARIO.yaml...
   SCENARIO   scenario files, e.g. scenarios/precland_offset_1p5m.yaml or all: scenarios/*.yaml
 
 Exit code: 0 all scenarios passed, 1 a check failed, 2 a scenario could not be run.
-Logs per scenario: scenario.log, scenario.tlog, run_sitl.log, gazebo.log, sitl.log
+Logs per scenario: scenario.log, scenario.tlog, scenario.parm, run_sitl.log, gazebo.log, sitl.log
 EOF
 }
 
@@ -78,10 +78,17 @@ stop_simulation() {
 trap 'trap "" INT TERM HUP; stop_simulation; exit 130' INT TERM HUP
 trap stop_simulation EXIT
 
-# Starts the simulation in $1 and waits until SITL listens. Returns 1 if it does not start.
+# Starts the simulation for scenario $2 in $1 and waits until SITL listens. Returns 1 if it
+# does not start. The sim.params of the scenario go to SITL through scenario.parm.
 start_simulation() {
     local run_dir="$1"
-    "$SCRIPT_DIR/run_sitl.sh" "${SIM_ARGS[@]}" "$run_dir" > "$run_dir/run_sitl.log" 2>&1 < /dev/null &
+    local scenario="$2"
+    local params=()
+    "$SCRIPT_DIR/runner/run_scenario.py" --write-params "$run_dir/scenario.parm" "$scenario" || return 1
+    if [[ -s "$run_dir/scenario.parm" ]]; then
+        params=(--params "$run_dir/scenario.parm")
+    fi
+    "$SCRIPT_DIR/run_sitl.sh" "${SIM_ARGS[@]}" "${params[@]}" "$run_dir" > "$run_dir/run_sitl.log" 2>&1 < /dev/null &
     SIM_PID=$!
     local deadline=$((SECONDS + SITL_START_TIMEOUT_S))
     until ss -ltnH "sport = :$SITL_PORT" | grep -q .; do
@@ -108,7 +115,7 @@ for scenario in "${SCENARIOS[@]}"; do
     echo "=== $name (logs: $run_dir)"
     started=$SECONDS
 
-    if start_simulation "$run_dir"; then
+    if start_simulation "$run_dir" "$scenario"; then
         set +e
         "$SCRIPT_DIR/runner/run_scenario.py" --tlog "$run_dir/scenario.tlog" "$scenario" 2>&1 \
             | tee "$run_dir/scenario.log"

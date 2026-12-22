@@ -6,11 +6,12 @@ set -euo pipefail
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--gui] [--mavproxy] [RUN_DIR]
+Usage: $(basename "$0") [--gui] [--mavproxy] [--params FILE] [RUN_DIR]
 
-  --gui       Gazebo with its window (default: server only, no window)
-  --mavproxy  MAVProxy in this terminal for manual flying; quit it with 'exit'
-  RUN_DIR     directory for eeprom.bin and the logs (default: sitl_test/runs/<date_time>)
+  --gui            Gazebo with its window (default: server only, no window)
+  --mavproxy       MAVProxy in this terminal for manual flying; quit it with 'exit'
+  --params FILE    extra SITL parameters ("NAME VALUE" lines) on top of config/arc-plnd.parm
+  RUN_DIR          directory for eeprom.bin and the logs (default: sitl_test/runs/<date_time>)
 
 Environment:
   ARDUPILOT_DIR  ArduPilot checkout with a built SITL (default: ../ardupilot next to this repo)
@@ -34,11 +35,13 @@ READY_TIMEOUT_S=60
 
 GUI=0
 MAVPROXY=0
+EXTRA_PARAM_FILE=""
 RUN_DIR=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gui) GUI=1 ;;
         --mavproxy) MAVPROXY=1 ;;
+        --params) EXTRA_PARAM_FILE="${2:?--params needs a file}"; shift ;;
         -h|--help) usage; exit 0 ;;
         -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
         *) RUN_DIR="$1" ;;
@@ -56,6 +59,20 @@ if [[ ! -f "$SA_PLUGIN_LIB" ]]; then
     echo "SaPlugin not built: $SA_PLUGIN_LIB" >&2
     echo "Build it: cd $REPO_DIR && GZ_VERSION=jetty cmake --build build" >&2
     exit 1
+fi
+# SITL reads the comma-separated defaults files left to right, later ones override.
+DEFAULTS="$PARAM_FILE"
+if [[ -n "$EXTRA_PARAM_FILE" ]]; then
+    if [[ ! -f "$EXTRA_PARAM_FILE" ]]; then
+        echo "Parameter file not found: $EXTRA_PARAM_FILE" >&2
+        exit 1
+    fi
+    EXTRA_PARAM_FILE="$(cd -- "$(dirname -- "$EXTRA_PARAM_FILE")" && pwd)/$(basename -- "$EXTRA_PARAM_FILE")"
+    if [[ "$EXTRA_PARAM_FILE" == *,* ]]; then
+        echo "Parameter file path must not contain a comma: $EXTRA_PARAM_FILE" >&2
+        exit 1
+    fi
+    DEFAULTS="$DEFAULTS,$EXTRA_PARAM_FILE"
 fi
 if [[ $MAVPROXY -eq 1 ]] && ! command -v mavproxy.py >/dev/null; then
     echo "mavproxy.py not in PATH (activate the Python venv with MAVProxy)" >&2
@@ -172,11 +189,12 @@ echo "Gazebo ready (SaPlugin running)"
 # --- ArduCopter SITL ---
 # Same arguments as sim_vehicle.py -v ArduCopter --model JSON. With --model JSON the binary
 # loads no frame defaults, so -w plus arc-plnd.parm gives the complete parameter set.
+echo "SITL parameters: ${DEFAULTS//,/ + }"
 echo "ArduCopter SITL: log $RUN_DIR/sitl.log"
 (
     cd "$RUN_DIR"
     exec setsid "$ARDUCOPTER" --model JSON --speedup 1 --slave 0 --sim-address=127.0.0.1 -I0 \
-        -w --defaults "$PARAM_FILE"
+        -w --defaults "$DEFAULTS"
 ) > "$RUN_DIR/sitl.log" 2>&1 < /dev/null &
 SITL_PID=$!
 
