@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------------------------
+# Scenario file reference (details: sitl_test/README.md, sitl_test/runner/steps.py, checks.py)
+#
+# Keys:
+#   name         optional, default: the file name
+#   description  optional, printed at the start of the run
+#   drone_model  optional, Gazebo model of the drone (default: iris_with_gimbal)
+#   target       optional, the point to land on: {model: landing_pad, link: secondary_1_link}
+#   steps        list, run in order:   - step_name: {param: value, ...}
+#   checks       mapping, evaluated after the steps:   check_name: {param: value, ...}
+#
+# Units: metres and seconds. north/east in NED. Parameters with a default can be left out.
+#
+# Steps:
+#   arm      mode: GUIDED, timeout: 180
+#            set the mode and arm, retried until the EKF is ready (~40 s)
+#   takeoff  alt (required), timeout: 60
+#            take off to alt above the start point, wait for 95% of it
+#   goto     north: 0, east: 0, relative_to: target | home, alt: last, tolerance: 0.5, timeout: 60
+#            fly to the position, wait until within tolerance horizontally
+#   hover    time (required)
+#            stay in the current mode
+#   land     timeout: 120
+#            switch to LAND, wait for the disarm (timeout fails the "landed" check)
+#
+# Checks ("while armed": arm to disarm, "descent": LAND to disarm):
+#   precland_target_found              "PrecLand: Target Found" while armed
+#   arc_active                         ARC:ACTIVE while armed
+#   no_arc_error                       no ARC:ERROR while armed
+#   target_not_lost                    no "PrecLand: Target Lost" during the descent
+#   landing_target_rate  min_hz        average LANDING_TARGET rate during the descent >= min_hz
+#   landed                             disarmed within the land timeout
+#   landing_error        max_m         horizontal distance from the target in Gazebo <= max_m
+#
+# Check a file without a flight:  sitl_test/runner/run_scenario.py --check-only FILE
+# ---------------------------------------------------------------------------------------------
+
+name: precland_offset_1p5m
+description: Precision landing on the ARC target from a hover 1.5 m north of it at 10 m
+
+steps:
+  - arm:     {mode: GUIDED}
+  - takeoff: {alt: 10}
+  - goto:    {relative_to: target, north: 1.5, east: 0}
+  - hover:   {time: 5}
+  - land:    {}
+
+checks:
+  precland_target_found: {}
+  arc_active: {}
+  no_arc_error: {}
+  target_not_lost: {}
+  landing_target_rate: {min_hz: 5}
+  landed: {}
+  landing_error: {max_m: 0.3}

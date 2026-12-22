@@ -1,4 +1,4 @@
-# ARC precision landing SITL test
+# ARC SITL tests
 
 An automated test of the ARC (RLM6843) firmware logic in a simulated flight. Gazebo simulates
 the drone and the landing pad with three ARC anchors. SaPlugin produces the radar link
@@ -7,12 +7,25 @@ The firmware sends LANDING_TARGET over MAVLink to ArduCopter SITL, which flies a
 
 ```
 Gazebo (world arc_landing_pad)
-  ├─ ArduPilotPlugin ── UDP 9002 (JSON) ── ArduCopter SITL ── TCP 5760 ── landing_test.py
+  ├─ ArduPilotPlugin ── UDP 9002 (JSON) ── ArduCopter SITL ── TCP 5760 ── run_scenario.py
   └─ SaPlugin + libarc_mss_core.so ────── TCP 5762 (SERIAL1) ─┘
                                    └───── WebSocket 8765 ── ARC Web (optional)
 ```
 
 Tested on Ubuntu 26.04 with Gazebo Jetty (gz-sim 10.7.0) and ArduCopter 4.8.0-dev.
+
+```
+sitl_test/
+├── run_tests.sh     runs the scenarios (each in a fresh simulation)
+├── run_sitl.sh      starts Gazebo + SITL; also usable alone for manual flying
+├── scenarios/       test scenarios (YAML)
+├── runner/          scenario runner used by run_tests.sh
+│   ├── run_scenario.py   runs one scenario file
+│   ├── steps.py          step types
+│   ├── checks.py         check types
+│   └── flight.py         MAVLink connection, Gazebo ground truth
+└── runs/            logs (ignored by git)
+```
 
 ## Setup
 
@@ -64,59 +77,117 @@ The plugins are built into `build/`, where `run-simulation.sh` looks for them.
 
 ### 5. Python
 
-The test needs pymavlink. MAVProxy is needed only for manual flying (`run_sitl.sh --mavproxy`).
+The tests need pymavlink and PyYAML. MAVProxy is needed only for manual flying (`run_sitl.sh --mavproxy`).
 
 ```bash
 python3 -m venv ~/venv-sitl
 source ~/venv-sitl/bin/activate
-pip install pymavlink MAVProxy
+pip install pymavlink PyYAML MAVProxy
 ```
 
 Activate this venv before running the scripts.
 
-## Running the test
+## Running the tests
+
+Each test is a scenario file in `scenarios/`. `run_tests.sh` runs the scenarios given as
+arguments, each in a fresh simulation:
 
 ```bash
-sitl_test/run_landing_test.sh                            # headless
-sitl_test/run_landing_test.sh --gui                      # with the Gazebo window
-sitl_test/run_landing_test.sh -- --offset-north 3        # options after -- go to landing_test.py
+sitl_test/run_tests.sh sitl_test/scenarios/precland_offset_1p5m.yaml          # one scenario
+sitl_test/run_tests.sh sitl_test/scenarios/*.yaml                             # all of them
+sitl_test/run_tests.sh --gui sitl_test/scenarios/precland_offset_1p5m.yaml    # with the Gazebo window
 ```
 
-A run takes about 90 s and ends with `LANDING TEST PASSED` or `LANDING TEST FAILED`.
+A scenario takes about 90 s. All scenario files are checked before the first simulation
+starts. At the end there is a summary:
+
+```
+=== Summary (logs: .../sitl_test/runs/20261222_143000)
+PASS     92 s  precland_offset_1p5m
+FAIL     92 s  strict_error
+FAILED
+```
 
 | Exit code | Meaning |
 |---|---|
-| 0 | all checks passed |
+| 0 | all scenarios passed |
 | 1 | a check failed |
-| 2 | the simulation or the flight could not be run |
+| 2 | a scenario could not be run (invalid file, the simulation did not start, timeout in a step) |
 | 130 | stopped with Ctrl+C |
 
-Each run writes its logs to `sitl_test/runs/<date_time>/` (ignored by git):
+The logs go to `sitl_test/runs/<date_time>/<scenario>/` (ignored by git), or to `--out DIR`:
 
 | File | Content |
 |---|---|
-| `landing_test.log` | flight progress and the check results |
-| `landing_test.tlog` | MAVLink telemetry of the test, e.g. for MAVExplorer |
+| `scenario.log` | flight progress and the check results |
+| `scenario.tlog` | MAVLink telemetry of the scenario, e.g. for MAVExplorer |
 | `gazebo.log`, `sitl.log`, `run_sitl.log` | output of Gazebo, ArduCopter SITL and the start script |
 
 Ctrl+C stops the test and the simulation. Don't move or delete the run directory while the
 test is running.
 
-### The flight and the checks
+## Scenarios
 
-`landing_test.py` connects to SITL on `tcp:127.0.0.1:5760`. It arms in GUIDED mode, takes off
-to 10 m, flies 1.5 m north of the target, hovers for 5 s and switches to LAND. It checks that:
+```yaml
+name: precland_offset_1p5m        # optional, default: the file name
+description: Precision landing on the ARC target from a hover 1.5 m north of it at 10 m
 
-- ArduPilot precision landing acquired the ARC target (`PrecLand: Target Found`),
-- the ARC reported `ARC:ACTIVE` and no `ARC:ERROR` while armed,
-- the target was not lost during the descent (`PrecLand: Target Lost`),
-- LANDING_TARGET arrived at 5 Hz or more during the descent,
-- the drone landed and disarmed,
-- the horizontal landing error from the Gazebo ground truth is 0.3 m or less.
+steps:                            # run in order
+  - arm:     {mode: GUIDED}
+  - takeoff: {alt: 10}
+  - goto:    {relative_to: target, north: 1.5, east: 0}
+  - hover:   {time: 5}
+  - land:    {}
 
-The target point is `landing_pad::secondary_1_link` (anchor 1), because the ARC trilateration
-origin is anchor 1. See `sitl_test/landing_test.py --help` for all options: offset,
-altitude, limits and target.
+checks:                           # evaluated after the steps
+  precland_target_found: {}
+  landing_error: {max_m: 0.3}
+```
+
+Optional keys: `drone_model` (default `iris_with_gimbal`) and `target: {model, link}` (default
+`landing_pad` / `secondary_1_link`: anchor 1, the ARC trilateration origin).
+
+Before the steps, the scenario waits for the ARC heartbeat. Distances are in metres, times
+in seconds. North/east are in NED.
+
+### Steps (`runner/steps.py`)
+
+| Step | Parameters (default) | What it does |
+|---|---|---|
+| `arm` | `mode` (GUIDED), `timeout` (180) | sets the mode and arms, retried until the EKF is ready (~40 s) |
+| `takeoff` | `alt`, `timeout` (60) | takes off and waits for 95% of `alt` |
+| `goto` | `north` (0), `east` (0), `relative_to` (`target` or `home`), `alt` (last), `tolerance` (0.5), `timeout` (60) | flies to the position and waits until within `tolerance` |
+| `hover` | `time` | waits in the current mode |
+| `land` | `timeout` (120) | switches to LAND and waits for the disarm |
+
+A timeout in `arm`, `takeoff` or `goto` stops the scenario with exit code 2. A timeout in
+`land` only fails the `landed` check.
+
+### Checks (`runner/checks.py`)
+
+"While armed" is from `arm` to the disarm; "descent" is from LAND to the disarm.
+
+| Check | Parameters | Passes when |
+|---|---|---|
+| `precland_target_found` | | ArduPilot reported `PrecLand: Target Found` while armed |
+| `arc_active` | | the ARC reported `ARC:ACTIVE` while armed |
+| `no_arc_error` | | the ARC reported no `ARC:ERROR` while armed |
+| `target_not_lost` | | no `PrecLand: Target Lost` during the descent |
+| `landing_target_rate` | `min_hz` | the average LANDING_TARGET rate during the descent is at least `min_hz` |
+| `landed` | | the drone disarmed within the `land` timeout |
+| `landing_error` | `max_m` | the horizontal distance of the landed drone from the target in Gazebo is at most `max_m` |
+
+### Adding a scenario, step or check
+
+- **Scenario:** a new YAML file in `scenarios/`, built from the existing steps and checks.
+  Check it without a flight: `sitl_test/runner/run_scenario.py --check-only FILE`.
+- **Step:** a function in `runner/steps.py` with `@step("name")`. It receives the context and the
+  parameters from the file as keyword arguments, and raises `FlightError` when the scenario
+  cannot continue.
+- **Check:** a function in `runner/checks.py` with `@check("name")`. It returns `(passed, detail)`.
+
+The parameter names in the file are the function arguments. Unknown names and missing
+parameters are reported before the flight.
 
 ## Running the simulation without the test
 
@@ -165,7 +236,7 @@ cmake --build build -j4
 
 - **`Gazebo or ArduCopter SITL is already running`:** only one simulation can run at a time,
   because the ports are fixed. Stop the processes it lists.
-- **`pymavlink not available for python3`:** activate the venv from step 5.
+- **`pymavlink or PyYAML not available for python3`:** activate the venv from step 5.
 - **Gazebo fails to start or render without an NVIDIA GPU:** `run-simulation.sh` sets the
   NVIDIA PRIME variables `__NV_PRIME_RENDER_OFFLOAD` and `__GLX_VENDOR_LIBRARY_NAME=nvidia`.
   On other GPUs, remove these two lines.
