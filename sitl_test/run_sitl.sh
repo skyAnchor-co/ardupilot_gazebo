@@ -72,6 +72,9 @@ fi
 RUN_DIR="${RUN_DIR:-$SCRIPT_DIR/runs/$(date +%Y%m%d_%H%M%S)}"
 mkdir -p "$RUN_DIR"
 RUN_DIR="$(cd -- "$RUN_DIR" && pwd)"
+# Device and inode of RUN_DIR: they stay the same when the directory is moved or deleted
+# while the simulators run (its path does not).
+RUN_DIR_ID="$(stat -c %d:%i "$RUN_DIR")"
 
 # --- Cleanup ---
 # The simulator processes of this run are found by their working directory (RUN_DIR), not by
@@ -86,7 +89,7 @@ run_pids() {
     local pattern="$1"
     local pid
     for pid in $(pgrep -f "$pattern"); do
-        if [[ "$(readlink "/proc/$pid/cwd" 2>/dev/null)" == "$RUN_DIR" ]]; then
+        if [[ "$(stat -L -c %d:%i "/proc/$pid/cwd" 2>/dev/null)" == "$RUN_DIR_ID" ]]; then
             echo "$pid"
         fi
     done
