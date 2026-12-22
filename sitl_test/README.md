@@ -96,7 +96,13 @@ arguments, each in a fresh simulation:
 sitl_test/run_tests.sh sitl_test/scenarios/precland_offset_1p5m.yaml          # one scenario
 sitl_test/run_tests.sh sitl_test/scenarios/*.yaml                             # all of them
 sitl_test/run_tests.sh --gui sitl_test/scenarios/precland_offset_1p5m.yaml    # with the Gazebo window
+sitl_test/run_tests.sh --no-camera sitl_test/scenarios/*.yaml                 # no GPU or display (CI)
 ```
+
+Without `--gui` there is no window, but Gazebo still renders the image of the gimbal camera,
+which needs OpenGL (a GPU). `--no-camera` runs a copy of the world without the rendering
+(Sensors) system, so it also works on a server without a GPU or display. The flight is the
+same: IMU and GPS for ArduPilot come from other systems.
 
 A scenario takes about 90 s. All scenario files are checked before the first simulation
 starts. At the end there is a summary:
@@ -257,8 +263,7 @@ cmake --build build -j4
 - **`Gazebo or ArduCopter SITL is already running`:** only one simulation can run at a time,
   because the ports are fixed. Stop the processes it lists.
 - **`pymavlink or PyYAML not available for python3`:** activate the venv from step 5.
-- **Gazebo fails to start or render without an NVIDIA GPU:** `run-simulation.sh` sets the
-  NVIDIA PRIME variables `__NV_PRIME_RENDER_OFFLOAD` and `__GLX_VENDOR_LIBRARY_NAME=nvidia`.
-  On other GPUs, remove these two lines.
+- **Gazebo fails to start or render (no GPU, no display, e.g. over SSH):** use `--no-camera`.
+  `run-simulation.sh` sets the NVIDIA PRIME variables only when the NVIDIA driver is loaded.
 - **`ArduPilot controller has reset` in `gazebo.log` every ~65 s:** this is harmless. The
   plugin's frame counter wraps around.

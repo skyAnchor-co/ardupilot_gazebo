@@ -6,9 +6,11 @@ set -euo pipefail
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--gui] [--mavproxy] [--params FILE] [RUN_DIR]
+Usage: $(basename "$0") [--gui] [--no-camera] [--mavproxy] [--params FILE] [RUN_DIR]
 
   --gui            Gazebo with its window (default: server only, no window)
+  --no-camera      world without the rendering (Sensors) system: the gimbal camera is not
+                   rendered, so no GPU or display is needed (CI servers)
   --mavproxy       MAVProxy in this terminal for manual flying; quit it with 'exit'
   --params FILE    extra SITL parameters ("NAME VALUE" lines) on top of config/arc-plnd.parm
   RUN_DIR          directory for eeprom.bin and the logs (default: sitl_test/runs/<date_time>)
@@ -34,12 +36,14 @@ READY_LINE="SaWebSocketServer: listening"
 READY_TIMEOUT_S=60
 
 GUI=0
+NO_CAMERA=0
 MAVPROXY=0
 EXTRA_PARAM_FILE=""
 RUN_DIR=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gui) GUI=1 ;;
+        --no-camera) NO_CAMERA=1 ;;
         --mavproxy) MAVPROXY=1 ;;
         --params) EXTRA_PARAM_FILE="${2:?--params needs a file}"; shift ;;
         -h|--help) usage; exit 0 ;;
@@ -164,9 +168,22 @@ GZ_ARGS=(-r)
 if [[ $GUI -eq 0 ]]; then
     GZ_ARGS+=(-s)
 fi
-echo "Gazebo: $([[ $GUI -eq 1 ]] && echo "with window" || echo "server only"), log $RUN_DIR/gazebo.log"
+WORLD_FILE="$REPO_DIR/worlds/arc_landing_pad.sdf"
+if [[ $NO_CAMERA -eq 1 ]]; then
+    # Only the Sensors system renders (the gimbal camera). IMU and GPS for ArduPilot come from
+    # the Imu and NavSat systems, so the flight does not change without it.
+    WORLD_FILE="$RUN_DIR/arc_landing_pad_no_camera.sdf"
+    perl -0pe 's{\n[ \t]*<plugin\s+filename="gz-sim-sensors-system".*?</plugin>}{}s' \
+        "$REPO_DIR/worlds/arc_landing_pad.sdf" > "$WORLD_FILE"
+    if grep -q "gz-sim-sensors-system" "$WORLD_FILE"; then
+        echo "Could not remove the Sensors system from the world" >&2
+        exit 1
+    fi
+fi
+echo "Gazebo: $([[ $GUI -eq 1 ]] && echo "with window" || echo "server only")$([[ $NO_CAMERA -eq 1 ]] && echo ", no camera"), log $RUN_DIR/gazebo.log"
 (
     cd "$RUN_DIR"
+    export SIM_WORLD="$WORLD_FILE"
     exec setsid bash "$REPO_DIR/run-simulation.sh" "${GZ_ARGS[@]}"
 ) > "$RUN_DIR/gazebo.log" 2>&1 < /dev/null &
 GZ_PID=$!

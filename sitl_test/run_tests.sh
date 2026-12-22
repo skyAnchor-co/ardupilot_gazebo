@@ -5,12 +5,13 @@ set -euo pipefail
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--gui] [--out DIR] SCENARIO.yaml...
+Usage: $(basename "$0") [--gui] [--no-camera] [--out DIR] SCENARIO.yaml...
 
-  --gui      Gazebo with its window (default: server only, no window)
-  --out DIR  directory for the logs (default: sitl_test/runs/<date_time>),
-             one subdirectory per scenario
-  SCENARIO   scenario files, e.g. scenarios/precland_offset_1p5m.yaml or all: scenarios/*.yaml
+  --gui        Gazebo with its window (default: server only, no window)
+  --no-camera  no rendering of the gimbal camera: for machines without a GPU or display
+  --out DIR    directory for the logs (default: sitl_test/runs/<date_time>),
+               one subdirectory per scenario
+  SCENARIO     scenario files, e.g. scenarios/precland_offset_1p5m.yaml or all: scenarios/*.yaml
 
 Exit code: 0 all scenarios passed, 1 a check failed, 2 a scenario could not be run.
 Logs per scenario: scenario.log, scenario.tlog, scenario.parm, run_sitl.log, gazebo.log, sitl.log
@@ -29,6 +30,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         -h|--help) usage; exit 0 ;;
         --gui) SIM_ARGS+=(--gui) ;;
+        --no-camera) SIM_ARGS+=(--no-camera) ;;
         --out) OUT_DIR="${2:?--out needs a directory}"; shift ;;
         -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
         *) SCENARIOS+=("$1") ;;
