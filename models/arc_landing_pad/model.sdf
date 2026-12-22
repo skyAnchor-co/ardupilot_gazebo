@@ -238,16 +238,12 @@
             <child>secondary_2_link</child>
         </joint>
 
-        <joint name="pad_prismatic_x" type="prismatic">
+        <!-- Fixed to the world: the former free prismatic joint (x) had no damping or
+             controller, so the drone pushed the pad and the anchors after landing.
+             For a moving platform use a prismatic joint driven by a joint controller. -->
+        <joint name="pad_fixed" type="fixed">
             <parent>world</parent>
             <child>pad_link</child>
-            <axis>
-                <xyz>1 0 0</xyz>
-                <limit>
-                    <lower>-100000</lower>
-                    <upper>100000</upper>
-                </limit>
-            </axis>
         </joint>
     </model>
 </sdf>

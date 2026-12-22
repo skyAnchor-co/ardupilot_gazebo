@@ -103,3 +103,16 @@ cmake-build-debug
 
 # Catkin custom files
 CATKIN_IGNORE
+
+# ARC SITL test runs (logs, eeprom.bin)
+sitl_test/runs/
+
+# SITL / MAVProxy / pymavlink output when started from inside the repo
+eeprom.bin
+mav.parm
+*.tlog
+*.tlog.raw
+*.BIN
+logs/
+terrain/
+__pycache__/

@@ -1,0 +1,17 @@
+# ARC precision landing in SITL (Gazebo iris + SaPlugin).
+# With --model JSON the SITL binary loads no frame defaults (copter.parm, gazebo-iris.parm),
+# so this file holds every change from the ArduCopter firmware defaults the test needs.
+# These are defaults: values already stored in eeprom.bin take precedence, so start with -w.
+
+# Iris is a quad X frame (motor outputs SERVO1-4 follow from it)
+FRAME_CLASS   1
+FRAME_TYPE    1
+
+# Precision landing from the ARC LANDING_TARGET (MAVLink)
+PLND_ENABLED  1
+PLND_TYPE     1
+# No rangefinder: the ARC DISTANCE_SENSOR is not used yet
+RNGFND1_TYPE  0
+
+# Realistic state estimation: EKF3, not the ideal SITL AHRS (type 10)
+AHRS_EKF_TYPE 3
