@@ -15,7 +15,7 @@ struct SaSimpleLinkParams
     double snrDbPerDecade      = 15.4; // snr = snrAt1mDb - snrDbPerDecade * log10(r)
     double snrSigmaDb          = 1.8;
     double polarisationSigmaDb = 0.8;   // on each of tx2-tx1, tx3-tx1
-    double dropoutStartProb    = 0.007; // per step, while locked
+    double dropoutStartProb    = 0.001; // per step, while locked
     double dropoutEndProb      = 0.2;   // per step, while lost (mean burst 5 steps)
     double snrLockThresholdDb  = 16.0;
     double azimuthSigmaDeg     = 0.45;
