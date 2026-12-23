@@ -50,8 +50,8 @@ description: Precision landing on the ARC target from a hover 1.5 m north of it 
 
 steps:
   - arm:     {mode: GUIDED}
-  - takeoff: {alt: 10}
-  - goto:    {relative_to: target, north: 1.5, east: 0}
+  - takeoff: {alt: 20}
+  - goto:    {relative_to: target, north: 10.0, east: 10.0}
   - hover:   {time: 5}
   - land:    {}
 
